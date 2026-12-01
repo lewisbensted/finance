@@ -124,7 +124,7 @@ public class TradingController {
         }
 
         @GetMapping("/transactions")
-        public String transactions(HttpSession session, Model model) {
+        public String getTransactionPage(HttpSession session, Model model) {
                 SessionUser sessionUser;
 
                 try {
@@ -132,11 +132,11 @@ public class TradingController {
                 } catch (AuthenticationException e) {
                         return "redirect:/search";
                 }
+
                 Page<TransactionDTO> transactions = transactionService.fetchTransactions(sessionUser.id(),
                                 PageRequest.of(0, 5));
 
                 model.addAttribute("transactions", transactions);
-                System.out.println(transactions.getContent());
                 return "transactions";
         }
 }

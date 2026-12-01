@@ -32,7 +32,7 @@ public class AuthController {
     }
 
     @GetMapping("/register")
-    public String registerPage(HttpSession session) {
+    public String getRegisterPage(HttpSession session) {
         if (session.getAttribute(USER_SESSION) != null) {
             return "redirect:/search";
         }
@@ -50,7 +50,7 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String loginPage(HttpSession session) {
+    public String getLoginPage(HttpSession session) {
         if (session.getAttribute(USER_SESSION) != null) {
             return "redirect:/search";
         }

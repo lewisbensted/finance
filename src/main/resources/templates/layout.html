@@ -71,6 +71,11 @@
 						</th:block>
 						<th:block th:if="${session.USER_SESSION != null}">
 							<li class="nav-item">
+								<a class="nav-link" th:href="@{/funding}">Funding</a>
+							</li>
+						</th:block>
+						<th:block th:if="${session.USER_SESSION != null}">
+							<li class="nav-item">
 								<a class="nav-link logout-button" href="#">Log Out</a>
 							</li>
 						</th:block>

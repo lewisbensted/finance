@@ -1,0 +1,40 @@
+<!doctype html>
+<html
+	xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}"
+>
+	<head>
+		<meta charset="UTF-8" />
+		<title>Funding</title>
+	</head>
+	<body>
+		<main layout:fragment="content">
+			<h1>Funding</h1>
+			<div>
+				<button class="btn btn-primary" id="deposit-toggle">Deposit</button>
+				<button class="btn" id="withdraw-toggle">Withdraw</button>
+			</div>
+			<table>
+				<tfoot class="table-footer">
+					<tr>
+						<td class="footer">Balance</td>
+
+						<td class="balance">
+							<div
+								class="spinner-border spinner-border-sm text-primary balance-spinner"
+								role="status"
+							>
+								<span class="visually-hidden">Loading...</span>
+							</div>
+						</td>
+					</tr>
+				</tfoot>
+			</table>
+		</main>
+
+		<th:block layout:fragment="scripts">
+			<script type="module" th:src="@{/js/funding/funding.js}"></script>
+		</th:block>
+	</body>
+</html>
