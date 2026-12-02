@@ -41,6 +41,7 @@ table {
 .buy-spinner,
 .quote-spinner,
 .login-spinner,
+.fund-spinner,
 .register-spinner {
 	display: none !important;
 }
@@ -51,7 +52,8 @@ table {
 }
 
 .buy-form,
-.sell-form {
+.sell-form,
+.fund-form {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -137,3 +139,12 @@ table {
 	font-size: 1.3rem;
 }
 
+.fund-input::-webkit-inner-spin-button,
+.fund-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.fund-input {
+    -moz-appearance: textfield;
+}

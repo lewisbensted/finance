@@ -2,12 +2,10 @@ package finance.controllers;
 
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.Bandwidth;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 

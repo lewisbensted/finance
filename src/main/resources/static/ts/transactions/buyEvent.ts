@@ -25,13 +25,6 @@ buyForm.addEventListener("submit", async (e) => {
 
 	const { invalidInput, transactionRequests } = collectInputs(holdings, "BUY");
 
-	// const totalValue = sumInputs(holdings);
-
-	// if (balance == null) {
-	// 	displayMessages(["An unexpected error occured - please try again"]);
-	// 	return;
-	// }
-
 	if (invalidInput) {
 		message.textContent = "Invalid input - must be positive integers.";
 		setTransactionInProgress(false);
