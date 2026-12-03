@@ -1,31 +1,25 @@
 import type { ErrorDTO } from "./types/ApiResponse.js";
 import type { OperationType } from "./types/Transaction.js";
 
-export const displayToast = (
-	successes: Map<string, number>,
-	failures: Record<string, ErrorDTO> | undefined,
-	operation: OperationType,
-) => {
-	const title = document.getElementById("toastTitle")!;
+export const displayToast = (title: string, successes: string[], failures: string[]) => {
+	const toastTitle = document.getElementById("toastTitle")!;
 	const list = document.getElementById("toastList")!;
 
-	title.textContent = `${operation === "BUY" ? "Purchase" : "Sale"} Results`;
+	toastTitle.textContent = title;
 	list.replaceChildren();
 
-	for (const [symbol, quantity] of successes) {
+	for (const message of successes) {
 		const li = document.createElement("li");
 		li.className = "text-success";
-		li.textContent = `✔ ${quantity} of ${symbol}`;
+		li.textContent = `✔ ${message}`;
 		list.appendChild(li);
 	}
 
-	if (failures) {
-		for (const [symbol, error] of Object.entries(failures)) {
-			const li = document.createElement("li");
-			li.className = "text-danger";
-			li.textContent = `✖ ${symbol}: ${error.message}`;
-			list.appendChild(li);
-		}
+	for (const message of failures) {
+		const li = document.createElement("li");
+		li.className = "text-danger";
+		li.textContent = `✖ ${message}`;
+		list.appendChild(li);
 	}
 
 	const toast = bootstrap.Toast.getOrCreateInstance(

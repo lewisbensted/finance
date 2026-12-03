@@ -15,19 +15,17 @@ export const executeTransaction = async (buyRequests: Transaction[], type: Trans
 		throw new Error("Invalid response from server");
 	});
 
-	if (!res.ok) {
-		if (isErrorDTO(body)) throw new CustomError(body.message, res.status, body.code);
-		const response = body as ApiResponse<TransactionResponse, BatchErrorDTO>;
-		if (response.error?.code !== "OPERATION_FAILED")
-			throw new Error(`Request failed ${res.status}`);
-	}
+	if (!res.ok && isErrorDTO(body)) throw new CustomError(body.message, res.status, body.code);
 
-	const transaction = body as ApiResponse<TransactionResponse, BatchErrorDTO>;
-	if (!transaction.data && transaction.error?.code !== "OPERATION_FAILED") {
+	assertBatchResponse<TransactionResponse>(body);
+
+	if (!res.ok && body.error?.code !== "OPERATION_FAILED")
+		throw new Error(`Request failed ${res.status}`);
+
+	if (!body.data && body.error?.code !== "OPERATION_FAILED")
 		throw new Error("Invalid response from server");
-	}
 
-	const { data, error } = transaction;
+	const { data, error } = body;
 
 	return {
 		successful: new Map(Object.entries(data?.transactions ?? {})),
@@ -35,3 +33,11 @@ export const executeTransaction = async (buyRequests: Transaction[], type: Trans
 		failed: error?.fields ?? {},
 	};
 };
+
+export function assertBatchResponse<T>(
+	response: unknown,
+): asserts response is ApiResponse<T, BatchErrorDTO> {
+	if (typeof response !== "object" || response === null || !("data" in response) || !("error" in response)) {
+		throw new Error("Invalid response from server");
+	}
+}

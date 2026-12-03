@@ -1,32 +1,26 @@
-import { ApiResponse, BatchErrorDTO } from "./../types/ApiResponse.js";
 import { CustomError } from "./../types/CustomError.js";
 import { Stock, StockResponse } from "../types/Stock.js";
+import { isErrorDTO } from "../utils/isErrorDTO.js";
+import { assertBatchResponse } from "../transactions/executeTransaction.js";
 
 export const fetchPrices = async (symbols: string[]) => {
 	const res = await fetch(`/api/prices?symbolsStr=${encodeURIComponent(symbols.join(","))}`);
-	const response = (await res.json().catch(() => {
+	const body: unknown = await res.json().catch(() => {
 		throw new Error("Invalid response from server");
-	})) as ApiResponse<StockResponse, BatchErrorDTO>;
+	});
 
-	const error = response.error
-		? new CustomError(
-			response.error.message,
-			res.status,
-			response.error.code,
-			response.error.fields,
-		)
-		: null;
+	if (!res.ok && isErrorDTO(body)) throw new CustomError(body.message, res.status, body.code);
 
-	if (!res.ok && error?.code !== "OPERATION_FAILED") {
-		throw error ?? new Error(`Request failed ${res.status}`);
-	}
+	assertBatchResponse<StockResponse>(body);
 
-	if (!response.data?.stocks && error?.code !== "OPERATION_FAILED") {
+	if (!res.ok && body.error?.code !== "OPERATION_FAILED")
+		throw new Error(`Request failed ${res.status}`);
+
+	if (!body.data && body.error?.code !== "OPERATION_FAILED")
 		throw new Error("Invalid response from server");
-	}
 
 	return {
-		successful: new Map<string, Stock>(Object.entries(response.data?.stocks ?? {})),
-		failed: error?.fields ?? {},
+		successful: new Map<string, Stock>(Object.entries(body.data?.stocks ?? {})),
+		failed: body.error?.fields ?? {},
 	};
 };

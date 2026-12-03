@@ -1,7 +1,7 @@
 import { displayMessages } from "../modal.js";
 import { ErrorDTO, ValidationErrorDTO } from "../types/ApiResponse.js";
 import { CustomError } from "../types/CustomError.js";
-import { loginForm } from "../types/htmlForms.js";
+import { loginForm } from "../types/HTMLForms.js";
 
 const loginButton = document.querySelector<HTMLButtonElement>(".login-button")!;
 const loginSpinner = document.querySelector<HTMLElement>(".login-spinner")!;
@@ -12,7 +12,9 @@ loginForm.addEventListener("submit", async (event) => {
 	loginButton.style.display = "none";
 	loginSpinner.style.setProperty("display", "flex", "important");
 
-	document.querySelectorAll<HTMLInputElement>("input, button").forEach((el) => (el.disabled = true));
+	document
+		.querySelectorAll<HTMLInputElement>("input, button")
+		.forEach((el) => (el.disabled = true));
 
 	try {
 		const res = await fetch("/api/login", {
@@ -27,7 +29,7 @@ loginForm.addEventListener("submit", async (event) => {
 		});
 
 		if (!res.ok) {
-			const data = await res.json() as ErrorDTO;
+			const data = (await res.json()) as ErrorDTO;
 
 			if ([400, 401, 429].includes(res.status) && data.code !== "MALFORMED_REQUEST") {
 				if (data.code === "INVALID_REQUEST") {
@@ -56,6 +58,8 @@ loginForm.addEventListener("submit", async (event) => {
 		loginButton.style.display = "";
 		loginSpinner.style.setProperty("display", "none", "important");
 
-		document.querySelectorAll<HTMLInputElement>("input, button").forEach((el) => (el.disabled = false));
+		document
+			.querySelectorAll<HTMLInputElement>("input, button")
+			.forEach((el) => (el.disabled = false));
 	}
 });

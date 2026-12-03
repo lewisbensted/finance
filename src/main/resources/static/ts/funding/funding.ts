@@ -21,13 +21,13 @@ const toggleButton = (buttonId: string) => {
 	if (buttonId === "deposit") {
 		depositToggle!.classList.add("btn-primary");
 		withdrawToggle!.classList.remove("btn-primary");
-		withdrawBtn!.style.display = "none";
-		depositBtn!.style.display = "";
+		withdrawBtn.style.display = "none";
+		depositBtn.style.display = "";
 	} else if (buttonId === "withdraw") {
 		withdrawToggle!.classList.add("btn-primary");
 		depositToggle!.classList.remove("btn-primary");
-		depositBtn!.style.display = "none";
-		withdrawBtn!.style.display = "";
+		depositBtn.style.display = "none";
+		withdrawBtn.style.display = "";
 	}
 };
 

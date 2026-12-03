@@ -43,7 +43,11 @@ sellForm.addEventListener("submit", async (e) => {
 	try {
 		const { successful, failed } = await handleTransaction(transactionRequests, "SELL");
 		updateTableUI(holdings, true);
-		displayToast(successful, failed, "SELL");
+		displayToast(
+			"Sale Results",
+			[...successful].map(([symbol, quantity]) => `${quantity} of ${symbol}`),
+			Object.entries(failed).map(([symbol, error]) => `${symbol}: ${error.message}`),
+		);
 	} catch (error) {
 		console.error(error);
 		displayMessages(

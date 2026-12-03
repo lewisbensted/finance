@@ -1,10 +1,10 @@
 
 const BALANCE_KEY = "BALANCE";
 
-type BalanceState = {
+interface BalanceState {
 	balance: number | undefined;
 	isStale: boolean;
-};
+}
 
 export const getBalanceState = (): BalanceState | null => {
 	const balanceState = sessionStorage.getItem(BALANCE_KEY);

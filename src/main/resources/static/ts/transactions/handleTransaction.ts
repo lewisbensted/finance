@@ -1,5 +1,5 @@
 import { currentHoldingsMap } from "../holding/holdingOperations.js";
-import { getBalanceState, setBalanceState } from "../balance/balance.js";
+import { setBalanceState } from "../balance/balance.js";
 
 import { Transaction, TransactionType } from "../types/Transaction.js";
 import { executeTransaction } from "./executeTransaction.js";
@@ -22,7 +22,7 @@ export const handleTransaction = async (
 		if (
 			quantity &&
 			holding.holding.shares != undefined &&
-			holding.holding.latestPrice != undefined
+			holding.holding.latestPrice !== undefined
 		) {
 			const delta = type === "BUY" ? quantity : -quantity;
 			holding.holding.shares = holding.holding.shares + delta;

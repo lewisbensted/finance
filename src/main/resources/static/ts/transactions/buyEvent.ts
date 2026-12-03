@@ -41,7 +41,11 @@ buyForm.addEventListener("submit", async (e) => {
 	try {
 		const { successful, failed } = await handleTransaction(transactionRequests, "BUY");
 		updateTableUI(holdings, true);
-		displayToast(successful, failed, "BUY");
+		displayToast(
+			"Purchase Results",
+			[...successful].map(([symbol, quantity]) => `${quantity} of ${symbol}`),
+			Object.entries(failed).map(([symbol, error]) => `${symbol}: ${error.message}`),
+		);
 	} catch (error) {
 		console.error(error);
 		displayMessages(

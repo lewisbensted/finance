@@ -10,4 +10,5 @@ export interface TransactionResponse {
 
 export type OperationType = "BUY" | "SELL" | "FETCH" | "DEPOSIT" | "WITHDRAW" ;
 export type TransactionType = "BUY" | "SELL";
+export type FundType = "DEPOSIT" | "WITHDRAW";
 export type Page = "SEARCH" | "PORTFOLIO";
