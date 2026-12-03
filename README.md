@@ -47,6 +47,7 @@ The application allows users to look up stock quotes and simulate stock trades u
 2. Build the project:
 
 ```bash
+npm install
 ./gradlew build
 ```
 

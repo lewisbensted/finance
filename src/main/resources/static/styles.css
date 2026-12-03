@@ -83,10 +83,6 @@ table {
 	z-index: 10;
 }
 
-.open-modal {
-	display: none;
-}
-
 /* .modal {
 	display: none;
 	position: fixed;
@@ -146,5 +142,6 @@ table {
 }
 
 .fund-input {
+	appearance: textfield;
     -moz-appearance: textfield;
 }

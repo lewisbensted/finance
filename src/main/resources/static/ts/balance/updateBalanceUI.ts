@@ -8,6 +8,7 @@ export const updateBalanceUI = () => {
 	const balance = balanceState?.balance;
 
 	if (tradingFooter) tradingFooter.style.display = balanceState ? "" : "none";
-	balanceCell.textContent = balance !== undefined ? `$${balance?.toFixed(2)}` : "$--";
-	balanceCell.style.color = balanceState?.isStale ? "red" : "";
+	balanceCell.textContent =
+		balanceState == null || balance === undefined ? "$--" : `$${balance.toFixed(2)}`;
+	balanceCell.style.color = balanceState == null || balanceState.isStale ? "red" : "";
 };

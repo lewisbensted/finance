@@ -8,8 +8,7 @@ import { updateTradeTotals } from "../utils/updateTradeTotals.js";
 import { handleTransaction } from "./handleTransaction.js";
 import { displayMessages } from "../modal.js";
 import { CustomError } from "../types/CustomError.js";
-
-const message = document.querySelector(".message")!;
+import { portfolioMessage } from "./buyEvent.js";
 
 const sellSpinner = document.querySelector<HTMLElement>(".sell-spinner")!;
 const sellButton = document.querySelector<HTMLElement>(".sell-button")!;
@@ -22,17 +21,17 @@ sellForm.addEventListener("submit", async (e) => {
 
 	const holdings = [...currentHoldingsMap.values()];
 
-	message.textContent = "";
+	portfolioMessage.textContent = "";
 
 	const { invalidInput, transactionRequests } = collectInputs(holdings, "SELL");
 
 	if (invalidInput) {
-		message.textContent = "Invalid input - must be positive integers.";
+		portfolioMessage.textContent = "Invalid input - must be positive integers.";
 		setTransactionInProgress(false);
 		return;
 	}
 	if (!Object.keys(transactionRequests).length) {
-		message.textContent = "No shares selected to trade.";
+		portfolioMessage.textContent = "No shares selected to trade.";
 		setTransactionInProgress(false);
 		return;
 	}
