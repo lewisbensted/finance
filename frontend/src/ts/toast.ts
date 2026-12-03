@@ -1,5 +1,4 @@
-import type { ErrorDTO } from "./types/ApiResponse.js";
-import type { OperationType } from "./types/Transaction.js";
+import { Toast } from "bootstrap";
 
 export const displayToast = (title: string, successes: string[], failures: string[]) => {
 	const toastTitle = document.getElementById("toastTitle")!;
@@ -22,7 +21,7 @@ export const displayToast = (title: string, successes: string[], failures: strin
 		list.appendChild(li);
 	}
 
-	const toast = bootstrap.Toast.getOrCreateInstance(
+	const toast = Toast.getOrCreateInstance(
 		document.getElementById("transactionToast")!,
 		{
 			autohide: false,

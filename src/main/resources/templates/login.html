@@ -6,6 +6,7 @@
 >
 	<head>
 		<title>Log In</title>
+		<script type="module" src="http://localhost:5173/src/ts/auth/login.ts"></script>
 	</head>
 
 	<body>
@@ -40,8 +41,5 @@
 			</form>
 			<div class="messages"></div>
 		</main>
-		<th:block layout:fragment="scripts">
-			<script type="module" th:src="@{/js/auth/login.js}"></script>
-		</th:block>
 	</body>
 </html>

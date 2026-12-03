@@ -1,172 +1,181 @@
 <!doctype html>
 <html
-	xmlns:th="http://www.thymeleaf.org"
-	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	layout:decorate="~{layout}"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout}"
 >
-	<head>
-		<title>Portfolio</title>
-	</head>
+  <head>
+    <title>Portfolio</title>
 
-	<body>
-		<main layout:fragment="content">
-			<h1>Portfolio</h1>
+    <script
+      type="module"
+      src="http://localhost:5173/src/ts/portfolio/portfolio.ts"
+    ></script>
+    <script
+      type="module"
+      src="http://localhost:5173/src/ts/transactions/buyEvent.ts"
+    ></script>
+    <script
+      type="module"
+      src="http://localhost:5173/src/ts/transactions/sellEvent.ts"
+    ></script>
+  </head>
 
-			<th:block th:if="${holdings.hasContent()}">
-				<div class="table-container">
-					<table>
-						<thead>
-							<tr>
-								<th>Company Name</th>
-								<th>Symbol</th>
-								<th>Shares</th>
-								<th>Price</th>
-								<th>Value</th>
-								<th>Sell</th>
-								<th>Buy</th>
-							</tr>
-						</thead>
+  <body>
+    <main layout:fragment="content">
+      <h1>Portfolio</h1>
 
-						<tbody>
-							<tr
-								class="holding"
-								th:each="holding : ${holdings.content}"
-								th:data-symbol="${holding.symbol}"
-								th:data-company-name="${holding.companyName}"
-								th:data-shares="${holding.shares}"
-							>
-								<td th:text="${holding.companyName}"></td>
+      <th:block th:if="${holdings.hasContent()}">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Company Name</th>
+                <th>Symbol</th>
+                <th>Shares</th>
+                <th>Price</th>
+                <th>Value</th>
+                <th>Sell</th>
+                <th>Buy</th>
+              </tr>
+            </thead>
 
-								<td class="symbol" th:text="${holding.symbol}"></td>
+            <tbody>
+              <tr
+                class="holding"
+                th:each="holding : ${holdings.content}"
+                th:data-symbol="${holding.symbol}"
+                th:data-company-name="${holding.companyName}"
+                th:data-shares="${holding.shares}"
+              >
+                <td th:text="${holding.companyName}"></td>
 
-								<td class="current-shares" th:text="${holding.shares}"></td>
+                <td class="symbol" th:text="${holding.symbol}"></td>
 
-								<td class="price">
-									<div
-										class="spinner-border spinner-border-sm text-primary"
-										role="status"
-									>
-										<span class="visually-hidden">Loading...</span>
-									</div>
-								</td>
+                <td class="current-shares" th:text="${holding.shares}"></td>
 
-								<td class="value">
-									<div
-										class="spinner-border spinner-border-sm text-primary"
-										role="status"
-									>
-										<span class="visually-hidden">Loading...</span>
-									</div>
-								</td>
+                <td class="price">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary"
+                    role="status"
+                  >
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </td>
 
-								<td>
-									<input
-										type="number"
-										class="sell-input"
-										form="sell-form"
-										disabled
-										step="1"
-									/>
-								</td>
+                <td class="value">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary"
+                    role="status"
+                  >
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </td>
 
-								<td>
-									<input
-										type="number"
-										class="buy-input"
-										form="buy-form"
-										disabled
-										step="1"
-									/>
-								</td>
-							</tr>
-						</tbody>
-						<tfoot class="table-footer">
-							<tr>
-								<td></td>
-								<td></td>
-								<td></td>
-								<td class="footer">Total</td>
-								<td class="total">
-									<div
-										class="spinner-border spinner-border-sm text-primary"
-										role="status"
-									>
-										<span class="visually-hidden">Loading...</span>
-									</div>
-								</td>
-								<td class="sell-total"></td>
-								<td class="buy-total"></td>
-							</tr>
+                <td>
+                  <input
+                    type="number"
+                    class="sell-input"
+                    form="sell-form"
+                    disabled
+                    step="1"
+                  />
+                </td>
 
-							<tr>
-								<td></td>
-								<td></td>
-								<td></td>
-								<td class="footer">Balance</td>
+                <td>
+                  <input
+                    type="number"
+                    class="buy-input"
+                    form="buy-form"
+                    disabled
+                    step="1"
+                  />
+                </td>
+              </tr>
+            </tbody>
+            <tfoot class="table-footer">
+              <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="footer">Total</td>
+                <td class="total">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary"
+                    role="status"
+                  >
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </td>
+                <td class="sell-total"></td>
+                <td class="buy-total"></td>
+              </tr>
 
-								<td class="balance">
-									<div
-										class="spinner-border spinner-border-sm text-primary balance-spinner"
-										role="status"
-									>
-										<span class="visually-hidden">Loading...</span>
-									</div>
-								</td>
+              <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td class="footer">Balance</td>
 
-								<td>
-									<form id="sell-form">
-										<button
-											type="submit"
-											class="btn btn-primary sell-button"
-											disabled
-										>
-											Sell
-										</button>
+                <td class="balance">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary balance-spinner"
+                    role="status"
+                  >
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </td>
 
-										<div
-											class="spinner-border text-primary sell-spinner"
-											role="status"
-										>
-											<span class="visually-hidden">Loading...</span>
-										</div>
-									</form>
-								</td>
+                <td>
+                  <form id="sell-form">
+                    <button
+                      type="submit"
+                      class="btn btn-primary sell-button"
+                      disabled
+                    >
+                      Sell
+                    </button>
 
-								<td>
-									<form id="buy-form">
-										<button
-											type="submit"
-											class="btn btn-primary buy-button"
-											disabled
-										>
-											Buy
-										</button>
+                    <div
+                      class="spinner-border text-primary sell-spinner"
+                      role="status"
+                    >
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </form>
+                </td>
 
-										<div
-											class="spinner-border text-primary buy-spinner"
-											role="status"
-										>
-											<span class="visually-hidden">Loading...</span>
-										</div>
-									</form>
-								</td>
-							</tr>
-						</tfoot>
-					</table>
-				</div>
+                <td>
+                  <form id="buy-form">
+                    <button
+                      type="submit"
+                      class="btn btn-primary buy-button"
+                      disabled
+                    >
+                      Buy
+                    </button>
 
-				<div class="message-container">
-					<span class="portfolio-message"></span>
-				</div>
-			</th:block>
+                    <div
+                      class="spinner-border text-primary buy-spinner"
+                      role="status"
+                    >
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
 
-			<span th:unless="${holdings.hasContent()}"> No holdings to display! </span>
-		</main>
+        <div class="message-container">
+          <span class="portfolio-message"></span>
+        </div>
+      </th:block>
 
-		<th:block layout:fragment="scripts">
-			<script type="module" th:src="@{/js/portfolio/portfolio.js}"></script>
-			<script type="module" th:src="@{/js/transactions/buyEvent.js}"></script>
-			<script type="module" th:src="@{/js/transactions/sellEvent.js}"></script>
-		</th:block>
-	</body>
+      <span th:unless="${holdings.hasContent()}">
+        No holdings to display!
+      </span>
+    </main>
+  </body>
 </html>

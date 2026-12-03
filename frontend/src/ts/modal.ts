@@ -1,9 +1,10 @@
+import { Modal } from "bootstrap";
 
 const errorModalElement = document.querySelector(".error-modal")!;
 const errorList = document.querySelector(".error-list")!;
-const closeModal = document.querySelector(".close-modal")!;
+const closeModal = document.querySelector<HTMLElement>(".close-modal")!;
 
-const errorModal = new bootstrap.Modal(errorModalElement);
+const errorModal = new Modal(errorModalElement);
 
 closeModal.onclick = () => {
 	errorList.innerHTML = "";
