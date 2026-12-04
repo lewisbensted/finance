@@ -8,10 +8,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="initial-scale=1, width=device-width" />
 
-    <!-- Vite development -->
-    <link rel="stylesheet" href="http://localhost:5173/src/styles.css" />
-    <link rel="icon" href="http://localhost:5173/favicon.ico" />
-    <script type="module" src="http://localhost:5173/src/main.js"></script>
+    <!-- Development -->
+    <th:block th:if="${@environment.acceptsProfiles('dev')}">
+      <script type="module" src="http://localhost:5173/@vite/client"></script>
+      <link rel="stylesheet" href="http://localhost:5173/src/styles.css" />
+      <script type="module" src="http://localhost:5173/src/main.js"></script>
+      <link rel="icon" href="http://localhost:5173/favicon.ico" />
+    </th:block>
+
+    <!-- Production -->
+    <th:block th:if="${@environment.acceptsProfiles('prod')}">
+      <link rel="stylesheet" href="/dist/assets/main.css" />
+      <script type="module" src="/dist/assets/main.js"></script>
+      <link rel="icon" href="/dist/favicon.ico" />
+    </th:block>
 
     <title layout:title-pattern="C$50 Finance: $CONTENT_TITLE">
       C$50 Finance

@@ -4,6 +4,9 @@ import finance.dtos.ErrorDTO;
 import finance.dtos.ValidationErrorDTO;
 import finance.exceptions.*;
 import jakarta.validation.ConstraintViolationException;
+
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -20,6 +23,7 @@ import java.util.Map;
 import static finance.dtos.ErrorCode.*;
 
 @RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

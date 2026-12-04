@@ -6,7 +6,7 @@ export type RegisterForm = HTMLFormElement & {
 	passwordRepeat: HTMLInputElement;
 };
 
-export type loginForm = HTMLFormElement & {
+export type LoginForm = HTMLFormElement & {
 	username: HTMLInputElement;
 	password: HTMLInputElement;
 };

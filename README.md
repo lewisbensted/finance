@@ -44,11 +44,10 @@ The application allows users to look up stock quotes and simulate stock trades u
   cd finance
 ```
 
-2. Build the project:
+2. Setup the project:
 
 ```bash
-npm install
-./gradlew build
+npm run setup
 ```
 
 3. Create environment files:
@@ -74,16 +73,16 @@ Connect directly to the database:
 docker exec -it finance-dev-mysql-1 mysql -u YOUR_MYSQL_USER -p
 ```
 
-Start the application using the default development profile:
+Start the application in development watch mode:
 ```bash
-./gradlew dev
+npm run dev
 ```
 
 The application will be available at: [http://localhost:8080](http://localhost:8080)
 
 Run tests:
 ```bash
-./gradlew test
+npm run test
 ```
 
 To stop the database server:

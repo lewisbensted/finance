@@ -16,24 +16,19 @@ export default tseslint.config(
 	js.configs.recommended,
 
 	{
-		files: ["**/*.{ts,js}"],
+		files: ["**/*.ts"],
 
 		extends: [
 			tseslint.configs.strictTypeChecked,
 			tseslint.configs.stylisticTypeChecked,
 		],
 
-		ignores: [
-			"src/main/resources/static/js/**"
-		],
-
 		languageOptions: {
 			parser: tseslint.parser,
 
 			parserOptions: {
-				project: [
-					"./tsconfig.json",
-				],
+				projectService: true,
+				tsconfigRootDir: import.meta.dirname,
 			},
 
 			globals: {
@@ -74,7 +69,7 @@ export default tseslint.config(
 	},
 
 	{
-		files: ["**/*.{ts, js}"],
+		files: ["**/*.ts"],
 
 		plugins: {
 			"@stylistic": stylistic,

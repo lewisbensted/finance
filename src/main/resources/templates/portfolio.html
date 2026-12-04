@@ -6,19 +6,28 @@
 >
   <head>
     <title>Portfolio</title>
+    <!-- Development -->
+    <th:block th:if="${@environment.acceptsProfiles('dev')}">
+      <script
+        type="module"
+        src="http://localhost:5173/src/ts/portfolio/portfolio.ts"
+      ></script>
+      <script
+        type="module"
+        src="http://localhost:5173/src/ts/transactions/buyEvent.ts"
+      ></script>
+      <script
+        type="module"
+        src="http://localhost:5173/src/ts/transactions/sellEvent.ts"
+      ></script>
+    </th:block>
 
-    <script
-      type="module"
-      src="http://localhost:5173/src/ts/portfolio/portfolio.ts"
-    ></script>
-    <script
-      type="module"
-      src="http://localhost:5173/src/ts/transactions/buyEvent.ts"
-    ></script>
-    <script
-      type="module"
-      src="http://localhost:5173/src/ts/transactions/sellEvent.ts"
-    ></script>
+     <!-- Production -->
+    <th:block th:if="${@environment.acceptsProfiles('prod')}">
+      <script type="module" src="/dist/assets/portfolio.js"></script>
+      <script type="module" src="/dist/assets/buyEvent.js"></script>
+      <script type="module" src="/dist/assets/sellEvent.js"></script>
+    </th:block>
   </head>
 
   <body>

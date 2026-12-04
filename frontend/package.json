@@ -1,7 +1,7 @@
 {
-  "name": "finance",
+  "name": "finance-frontend",
   "version": "1.0.0",
-  "description": "Frontend of Finanace project",
+  "description": "Frontend of Finance project",
   "homepage": "https://github.com/lewisbensted/finance#readme",
   "repository": {
     "type": "git",

@@ -21,7 +21,7 @@ export const handleTransaction = async (
 
 		if (
 			quantity &&
-			holding.holding.shares != undefined &&
+			holding.holding.shares != null &&
 			holding.holding.latestPrice !== undefined
 		) {
 			const delta = type === "BUY" ? quantity : -quantity;

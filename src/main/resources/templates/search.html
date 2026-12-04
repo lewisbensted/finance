@@ -7,18 +7,29 @@
   <head>
     <title layout:fragment="title">Search</title>
 
-    <script
-      type="module"
-      src="http://localhost:5173/src/ts/search/searchEvent.ts"
-    ></script>
-    <script
-      type="module"
-      src="http://localhost:5173/src/ts/transactions/buyEvent.ts"
-    ></script>
-    <script
-      type="module"
-      src="http://localhost:5173/src/ts/transactions/sellEvent.ts"
-    ></script>
+     <!-- Development -->
+    <th:block th:if="${@environment.acceptsProfiles('dev')}">
+      <script
+        type="module"
+        src="http://localhost:5173/src/ts/search/searchEvent.ts"
+      ></script>
+      <script
+        type="module"
+        src="http://localhost:5173/src/ts/transactions/buyEvent.ts"
+      ></script>
+      <script
+        type="module"
+        src="http://localhost:5173/src/ts/transactions/sellEvent.ts"
+      ></script>
+    </th:block>
+
+     <!-- Production -->
+    <th:block th:if="${@environment.acceptsProfiles('prod')}">
+      <script type="module" src="/dist/assets/searchEvent.js"></script>
+      <script type="module" src="/dist/assets/buyEvent.js"></script>
+      <script type="module" src="/dist/assets/sellEvent.js"></script>
+    </th:block>
+ 
   </head>
 
   <body>
@@ -169,7 +180,7 @@
         </table>
       </div>
 
-      <span class="message"></span>
+      <span class="message portfolio-message"></span>
     </main>
   </body>
 </html>

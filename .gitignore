@@ -40,6 +40,8 @@ out/
 .env.*
 !.env.example
 
+node_modules/
+package-lock.json
 frontend/node_modules
 frontend/package-lock.json
 src/main/resources/static/dist

@@ -1,0 +1,36 @@
+{
+  "name": "finance",
+  "version": "1.0.0",
+  "description": "Finance project",
+  "homepage": "https://github.com/lewisbensted/finance#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lewisbensted/finance.git"
+  },
+  "license": "ISC",
+  "author": "Lewis Bensted",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "setup": "npm install && npm --prefix frontend install",
+    "dev:db": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml up -d",
+    "dev:db:stop": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml stop",
+    "dev:db:down": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml down",
+    "dev:db:kill": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml down -v",
+    "dev": "concurrently -k -s first -n BACKEND,FRONTEND,RELOAD \"npm run dev:backend\" \"npm run dev:frontend\" \"npm run dev:reload\"",
+    "dev:backend": "gradlew.bat bootRun",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:reload": "gradlew.bat classes processResources --continuous",
+    "test": "gradlew.bat test",
+    "build": "npm --prefix frontend run build && gradlew.bat build",
+    "prod:build": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml build",
+    "prod:start": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml up -d",
+    "prod:deploy": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml up -d --build",
+    "prod:stop": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml stop",
+    "prod:down": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml down",
+    "prod:kill": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml down -v"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

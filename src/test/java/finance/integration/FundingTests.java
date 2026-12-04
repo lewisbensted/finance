@@ -36,6 +36,8 @@ public class FundingTests {
     @BeforeEach
     void setUp() {
 
+        jdbcTemplate.execute("DELETE FROM holdings");
+        jdbcTemplate.execute("DELETE FROM transactions");
         jdbcTemplate.execute("DELETE FROM users");
 
         testUtils = new TestUtils(restTemplate);

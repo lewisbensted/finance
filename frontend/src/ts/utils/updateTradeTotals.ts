@@ -9,7 +9,7 @@ export const updateTradeTotals = () => {
 	let totalsUpToDate = true;
 
 	for (const holding of currentHoldingsMap.values()) {
-		const { latestPrice, value, isPriceUpToDate } = holding.holding;
+		const { latestPrice, isPriceUpToDate } = holding.holding;
 
 		if (!isPriceUpToDate) totalsUpToDate = false;
 

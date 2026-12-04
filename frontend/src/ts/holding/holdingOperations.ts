@@ -12,27 +12,25 @@ export const createHolding = (
 	symbol: string,
 	companyName?: string,
 	shares?: number,
-): HoldingItem => {
-	return {
-		holding: {
-			symbol: symbol,
-			companyName: companyName,
-			shares: shares,
-			latestPrice: undefined,
-			isPriceUpToDate: undefined,
-			value: undefined,
-		},
-		row: {
-			nameCell: row.querySelector(".name"),
-			symbolCell: row.querySelector(".symbol")!,
-			sharesCell: row.querySelector(".current-shares")!,
-			priceCell: row.querySelector(".price")!,
-			valueCell: row.querySelector(".value")!,
-			buyInput:  row.querySelector(".buy-input")!,
-			sellInput: row.querySelector(".sell-input")!,
-		},
-	};
-};
+): HoldingItem => ({
+	holding: {
+		symbol: symbol,
+		companyName: companyName,
+		shares: shares,
+		latestPrice: undefined,
+		isPriceUpToDate: undefined,
+		value: undefined,
+	},
+	row: {
+		nameCell: row.querySelector(".name"),
+		symbolCell: row.querySelector(".symbol")!,
+		sharesCell: row.querySelector(".current-shares")!,
+		priceCell: row.querySelector(".price")!,
+		valueCell: row.querySelector(".value")!,
+		buyInput:  row.querySelector(".buy-input")!,
+		sellInput: row.querySelector(".sell-input")!,
+	},
+});
 
 export const updateHolding = (holding: Holding, stock: Stock) => {
 	const { shares } = holding;

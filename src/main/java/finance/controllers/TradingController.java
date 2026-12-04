@@ -108,8 +108,8 @@ public class TradingController {
 
         @GetMapping(value = "/api/transactions")
         ResponseEntity<PageResponse<TransactionDTO>> fetchTransactions(HttpSession session,
-                        @RequestParam(defaultValue = "DESC") Sort.Direction direction,
-                        @PageableDefault(size = 5) Pageable pageable) {
+                        @PageableDefault(size = 5) Pageable pageable,
+                        @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
                 SessionUser sessionUser = authenticateUser(session);
                 checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
