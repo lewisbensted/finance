@@ -10,10 +10,22 @@
 
     <!-- Development -->
     <th:block th:if="${@environment.acceptsProfiles('dev')}">
-      <script type="module" src="http://localhost:5173/@vite/client"></script>
-      <link rel="stylesheet" href="http://localhost:5173/src/styles.css" />
-      <script type="module" src="http://localhost:5173/src/main.js"></script>
-      <link rel="icon" href="http://localhost:5173/favicon.ico" />
+      <script
+        type="module"
+        th:src="${@environment.getProperty('vite.server') + '/@vite/client'}"
+      ></script>
+      <link
+        rel="stylesheet"
+        th:href="${@environment.getProperty('vite.server') + '/src/styles.css'}"
+      />
+      <script
+        type="module"
+        th:src="${@environment.getProperty('vite.server') + '/src/main.js'}"
+      ></script>
+      <link
+        rel="icon"
+        th:href="${@environment.getProperty('vite.server') + '/favicon.ico'}"
+      />
     </th:block>
 
     <!-- Production -->

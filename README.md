@@ -70,7 +70,7 @@ docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml up -d
 
 Connect directly to the database:
 ```bash
-docker exec -it finance-dev-mysql-1 mysql -u YOUR_MYSQL_USER -p
+npm_config_script_shell="$(command -v bash)" npm run dev:db:shell
 ```
 
 Start the application in development watch mode:

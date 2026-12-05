@@ -13,7 +13,8 @@
   "main": "index.js",
   "scripts": {
     "setup": "npm install && npm --prefix frontend install",
-    "dev:db": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml up -d",
+    "dev:db:start": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml up -d",
+    "dev:db:shell": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml exec mysql sh -c 'mysql -u \"$MYSQL_USER\" -p'",
     "dev:db:stop": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml stop",
     "dev:db:down": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml down",
     "dev:db:kill": "docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml down -v",
@@ -24,6 +25,7 @@
     "test": "gradlew.bat test",
     "build": "npm --prefix frontend run build && gradlew.bat build",
     "prod:build": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml build",
+    "prod:db:shell": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml exec mysql sh -c 'mysql -u \"$MYSQL_USER\" -p'",
     "prod:start": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml up -d",
     "prod:deploy": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml up -d --build",
     "prod:stop": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml stop",

@@ -10,7 +10,7 @@
     <th:block th:if="${@environment.acceptsProfiles('dev')}">
       <script
         type="module"
-        src="http://localhost:5173/src/ts/register/register.ts"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/auth/register.ts'}"
       ></script>
     </th:block>
     <!-- Production -->

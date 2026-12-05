@@ -10,28 +10,15 @@
 
     <!-- Development -->
     <th:block th:if="${@environment.acceptsProfiles('dev')}">
-      <script type="module" src="http://localhost:5173/src/ts/funding/funding.ts"></script>
       <script
         type="module"
-        src="http://localhost:5173/src/ts/funding/depositEvent.ts"
-      ></script>
-      <script
-        type="module"
-        src="http://localhost:5173/src/ts/funding/withdrawEvent.ts"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/funding/index.ts'}"
       ></script>
     </th:block>
 
      <!-- Production -->
     <th:block th:if="${@environment.acceptsProfiles('prod')}">
       <script type="module" src="/dist/assets/funding.js"></script>
-      <script
-        type="module"
-        src="/dist/assets/depositEvent.js"
-      ></script>
-      <script
-        type="module"
-        src="/dist/assets/withdrawEvent.js"
-      ></script>
     </th:block>
   </head>
   <body>

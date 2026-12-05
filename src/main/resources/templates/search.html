@@ -7,29 +7,23 @@
   <head>
     <title layout:fragment="title">Search</title>
 
-     <!-- Development -->
+    <!-- Development -->
     <th:block th:if="${@environment.acceptsProfiles('dev')}">
       <script
         type="module"
-        src="http://localhost:5173/src/ts/search/searchEvent.ts"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/search/searchEvent.ts'}"
       ></script>
       <script
         type="module"
-        src="http://localhost:5173/src/ts/transactions/buyEvent.ts"
-      ></script>
-      <script
-        type="module"
-        src="http://localhost:5173/src/ts/transactions/sellEvent.ts"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/transactions/index.ts'}"
       ></script>
     </th:block>
 
-     <!-- Production -->
+    <!-- Production -->
     <th:block th:if="${@environment.acceptsProfiles('prod')}">
       <script type="module" src="/dist/assets/searchEvent.js"></script>
-      <script type="module" src="/dist/assets/buyEvent.js"></script>
-      <script type="module" src="/dist/assets/sellEvent.js"></script>
+      <script type="module" src="/dist/assets/transactions.js"></script>
     </th:block>
- 
   </head>
 
   <body>

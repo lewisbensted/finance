@@ -8,7 +8,7 @@ if (logoutButton) {
 			const res = await fetch("/api/logout", { method: "POST" });
 			if (!res.ok) throw new Error(`Logout failed: ${res.status}`);
 			setBalanceState(null);
-			window.location.href = "/";
+			window.location.href = "/login";
 		} catch (error) {
 			console.error(error);
 		}
