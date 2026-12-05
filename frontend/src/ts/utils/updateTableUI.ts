@@ -14,7 +14,6 @@ const sellTotalCell = document.querySelector<HTMLElement>(".sell-total")!;
 
 export const updateTableUI = (holdings: HoldingItem[], resetInputs = false, buySum = 0) => {
 	const balanceState = getBalanceState();
-	const balance = balanceState?.balance;
 
 	let buyButtonDisabled = true;
 	let sellButtonDisabled = true;
@@ -35,7 +34,11 @@ export const updateTableUI = (holdings: HoldingItem[], resetInputs = false, buyS
 			buyButton.style.display = "";
 		}
 
-		const { isSellDisabled, isBuyDisabled, domUpdate } = updateRowUI(holding, balance, buySum);
+		const { isSellDisabled, isBuyDisabled, domUpdate } = updateRowUI(
+			holding,
+			balanceState,
+			buySum,
+		);
 
 		domUpdates.push(domUpdate);
 

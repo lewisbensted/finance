@@ -38,6 +38,11 @@ export default tseslint.config(
 		},
 
 		rules: {
+			"@typescript-eslint/no-unsafe-assignment": "warn",
+			"@typescript-eslint/no-unsafe-member-access": "warn",
+			"@typescript-eslint/no-unnecessary-boolean-literal-compare": "warn",
+			"@typescript-eslint/no-unnecessary-condition": "warn",
+
 			// Async functions used where void callbacks are expected
 			"@typescript-eslint/no-misused-promises": [
 				"warn",

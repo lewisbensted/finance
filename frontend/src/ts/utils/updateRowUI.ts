@@ -1,3 +1,4 @@
+import { BalanceState } from "../balance/balance.js";
 import { HoldingItem } from "../types/Holding.js";
 
 const disableInput = (inputCell: HTMLInputElement) => {
@@ -6,17 +7,31 @@ const disableInput = (inputCell: HTMLInputElement) => {
 	inputCell.disabled = true;
 };
 
-export const updateRowUI = (holding: HoldingItem, balance: number | undefined, buyInputsSum = 0) => {
+export const updateRowUI = (
+	holding: HoldingItem,
+	balanceState: BalanceState | null,
+	buyInputsSum = 0,
+) => {
+	const balance = balanceState?.balance;
+
 	const { priceCell, valueCell, buyInput, sellInput, nameCell, sharesCell, symbolCell } =
 		holding.row;
 	const { isPriceUpToDate, latestPrice, value, companyName, shares, symbol } = holding.holding;
 
 	const availableSharesMax =
-		balance != null && latestPrice !== undefined ? Math.floor(balance / latestPrice) : 0;
+		balanceState !== null && balance !== undefined && latestPrice !== undefined
+			? Math.floor(balance / latestPrice)
+			: 0;
 
-	const isBuyDisabled = latestPrice === undefined || !isPriceUpToDate || availableSharesMax <= 0;
+	const isBuyDisabled =
+		balanceState === null ||
+		balance === undefined ||
+		latestPrice === undefined ||
+		!isPriceUpToDate ||
+		availableSharesMax <= 0;
 
-	const isSellDisabled = latestPrice === undefined || !isPriceUpToDate || !shares;
+	const isSellDisabled =
+		balanceState === null || latestPrice === undefined || !isPriceUpToDate || !shares;
 
 	const domUpdate = () => {
 		if (nameCell && companyName) nameCell.textContent = companyName;
@@ -34,7 +49,7 @@ export const updateRowUI = (holding: HoldingItem, balance: number | undefined, b
 			}
 		}
 
-		if (balance === null) {
+		if (balanceState === null) {
 			disableInput(buyInput);
 			disableInput(sellInput);
 			return;

@@ -28,7 +28,10 @@
     "prod:deploy": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml up -d --build",
     "prod:stop": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml stop",
     "prod:down": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml down",
-    "prod:kill": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml down -v"
+    "prod:kill": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml down -v",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "lint:backend": "gradlew.bat checkstyleMain checkstyleTest",
+    "lint": "npm run lint:frontend && npm run lint:backend"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

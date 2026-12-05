@@ -1,7 +1,7 @@
 
 const BALANCE_KEY = "BALANCE";
 
-interface BalanceState {
+export interface BalanceState {
 	balance: number | undefined;
 	isStale: boolean;
 }
@@ -10,10 +10,10 @@ export const getBalanceState = (): BalanceState | null => {
 	const balanceState = sessionStorage.getItem(BALANCE_KEY);
 	if (balanceState === null) return null;
 
-	const state = JSON.parse(balanceState);
+	const state = JSON.parse(balanceState) as BalanceState;
 
 	return {
-		balance: Number.isFinite(state.balance) ? state.balance : null,
+		balance: Number.isFinite(state.balance) ? state.balance : undefined,
 		isStale: state.isStale,
 	};
 };
@@ -26,7 +26,7 @@ export const setBalanceState = (value: BalanceState | null) => {
 	if (Number.isFinite(value.balance)) {
 		sessionStorage.setItem(
 			BALANCE_KEY,
-			JSON.stringify({ balance: value.balance, isStale: value.isStale === true }),
+			JSON.stringify({ balance: value.balance, isStale: value.isStale }),
 		);
 	} else {
 		console.warn("Failed to update invalid balance:", value.balance);
