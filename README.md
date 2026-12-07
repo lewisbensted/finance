@@ -65,15 +65,15 @@ Update .env.dev and .env.prod with your local credentials and configuration.
 
 Start the MySQL server using Docker Compose:
 ```bash
-docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml up -d
+npm run dev:db:start
 ```
 
 Connect directly to the database:
 ```bash
-npm_config_script_shell="$(command -v bash)" npm run dev:db:shell
+npm run dev:db:shell
 ```
 
-Start the application in development watch mode:
+Start the frontened and backend applications concurrently in watch mode:
 ```bash
 npm run dev
 ```
@@ -85,31 +85,38 @@ Run tests:
 npm run test
 ```
 
-To stop the database server:
+Stop the development database server:
 ```bash
-docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml down   
+npm run dev:db:stop 
 ```
-To stop the database server and delete stored data:
+Stop the development database server and remove containers:
 ```bash
-docker compose -p finance-dev --env-file .env.dev -f compose.dev.yaml down -v 
+npm run dev:db:down
 ```
-⚠️ Destructive - permanently deletes database volumes and stored data.
+Stop database server and delete stored data (⚠️ destructive):
+```bash
+npm run dev:db:kill
+```
 
 ### Production
 
 Start the MySQL server, as well as build and run the application:
 ```bash
-docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml up -d
+npm run prod:start
 ```
-To stop the running containers:
+Stop the application servers:
 ```bash
-docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml down
+npm run prod:stop
 ```
-To stop the running containers and delete stored data:
+Stop the application servers and remove containers:
 ```bash
-docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml down -v 
+npm run prod:down
 ```
-⚠️ Destructive - permanently deletes database volumes and stored data.
+Stop the application servers and delete stored data (⚠️ destructive):
+```bash
+npm run prod:kill
+```
+
 
 
 
