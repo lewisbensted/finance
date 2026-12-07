@@ -1,0 +1,79 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout}"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Funding</title>
+
+    <!-- Development -->
+    <th:block th:if="${@environment.acceptsProfiles('dev')}">
+      <script
+        type="module"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/funding/index.ts'}"
+      ></script>
+    </th:block>
+
+     <!-- Production -->
+    <th:block th:if="${@environment.acceptsProfiles('prod')}">
+      <script type="module" src="/dist/assets/funding.js"></script>
+    </th:block>
+  </head>
+  <body>
+    <main layout:fragment="content">
+      <h1>Funding</h1>
+      <div class="fund-form">
+        <button class="btn btn-primary" id="deposit-toggle">Deposit</button>
+        <button class="btn" id="withdraw-toggle">Withdraw</button>
+      </div>
+
+      <div>
+        <input
+          autocomplete="off"
+          autofocus
+          class="form-control mx-auto w-auto fund-input"
+          name="amount"
+          placeholder="$"
+          type="number"
+          step="0.01"
+          min="0.01"
+        />
+
+        <div class="fund-form">
+          <form class="deposit-form">
+            <button class="btn btn-primary" id="deposit-btn">Deposit</button>
+          </form>
+          <form class="withdraw-form">
+            <button
+              class="btn btn-primary"
+              id="withdraw-btn"
+              style="display: none"
+            >
+              Withdraw
+            </button>
+          </form>
+          <div class="spinner-border text-primary fund-spinner" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span>Balance</span>
+
+        <div class="balance">
+          <div
+            class="spinner-border spinner-border-sm text-primary balance-spinner"
+            role="status"
+          >
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      </div>
+      <div class="message-container">
+        <span class="fund-message"></span>
+      </div>
+    </main>
+  </body>
+</html>

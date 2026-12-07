@@ -3,23 +3,24 @@ package finance.controllers;
 import finance.dtos.AmountDTO;
 import finance.dtos.UserDTO;
 import finance.entities.User;
+import finance.exceptions.AuthenticationException;
 import finance.services.FundingService;
 import finance.session.SessionUser;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 
 import static finance.controllers.ControllerUtils.authenticateUser;
 import static finance.controllers.ControllerUtils.checkRequestAllowed;
 
-@RestController
+@Controller
 public class FundingController {
     private final FundingService accountService;
     private final RateLimiter rateLimiter;
@@ -51,5 +52,15 @@ public class FundingController {
         checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
         BigDecimal balance = accountService.getBalance(sessionUser.id());
         return ResponseEntity.ok().body(balance);
+    }
+
+    @GetMapping(value = "/funding")
+    String getFundingPage(HttpSession session) {
+        try {
+            authenticateUser(session);
+        } catch (AuthenticationException e) {
+            return "redirect:/search";
+        }
+        return "funding";
     }
 }

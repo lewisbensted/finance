@@ -1,6 +1,5 @@
 package finance.entities;
 
-import finance.dtos.UserDTO;
 import finance.exceptions.InsufficientFundsException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -54,11 +53,11 @@ public class User {
     }
 
     public User(String username,
-                String email,
-                String firstName,
-                String lastName,
-                String passwordHash,
-                BigDecimal balance) {
+            String email,
+            String firstName,
+            String lastName,
+            String passwordHash,
+            BigDecimal balance) {
 
         this.username = username;
         this.email = email;

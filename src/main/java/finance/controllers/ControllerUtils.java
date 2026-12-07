@@ -1,16 +1,9 @@
 package finance.controllers;
 
-import finance.dtos.ErrorDTO;
 import finance.exceptions.AuthenticationException;
 import finance.exceptions.TooManyRequestsException;
 import finance.session.SessionUser;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
-import javax.sound.midi.SysexMessage;
-
-import static finance.dtos.ErrorCode.TOO_MANY_REQUESTS;
 import static finance.dtos.ErrorCode.UNAUTHENTICATED;
 
 public class ControllerUtils {

@@ -1,47 +1,57 @@
 <!doctype html>
 <html
-	xmlns:th="http://www.thymeleaf.org"
-	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	layout:decorate="~{layout}"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout}"
 >
-	<head>
-		<title>Log In</title>
-	</head>
+  <head>
+    <title>Log In</title>
+    <!-- Development -->
+    <th:block th:if="${@environment.acceptsProfiles('dev')}">
+      <script
+        type="module"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/auth/login.ts'}"
+      ></script>
+    </th:block>
+    <!-- Production -->
+    <th:block th:if="${@environment.acceptsProfiles('prod')}">
+      <script type="module" src="/dist/assets/login.js"></script>
+    </th:block>
+  </head>
 
-	<body>
-		<main layout:fragment="content">
-			<form th:action="@{/login}" method="post" class="login-form">
-				<div class="mb-3">
-					<input
-						aria-label="Username"
-						autocomplete="off"
-						autofocus
-						class="form-control mx-auto w-auto"
-						name="username"
-						placeholder="Username"
-						type="text"
-					/>
-				</div>
-				<div class="mb-3">
-					<input
-						aria-label="Password"
-						class="form-control mx-auto w-auto"
-						name="password"
-						placeholder="Password"
-						type="password"
-					/>
-				</div>
-				<button class="btn btn-primary login-button" type="submit">Log In</button>
-				<div class="d-flex justify-content-center" style="display: none">
-					<div class="spinner-border text-primary login-spinner" role="status">
-						<span class="visually-hidden">Loading...</span>
-					</div>
-				</div>
-			</form>
-			<div class="messages"></div>
-		</main>
-		<th:block layout:fragment="scripts">
-			<script type="module" th:src="@{/js/auth/login.js}"></script>
-		</th:block>
-	</body>
+  <body>
+    <main layout:fragment="content">
+      <form class="login-form">
+        <div class="mb-3">
+          <input
+            aria-label="Username"
+            autocomplete="off"
+            autofocus
+            class="form-control mx-auto w-auto"
+            name="username"
+            placeholder="Username"
+            type="text"
+          />
+        </div>
+        <div class="mb-3">
+          <input
+            aria-label="Password"
+            class="form-control mx-auto w-auto"
+            name="password"
+            placeholder="Password"
+            type="password"
+          />
+        </div>
+        <button class="btn btn-primary login-button" type="submit">
+          Log In
+        </button>
+        <div class="d-flex justify-content-center" style="display: none">
+          <div class="spinner-border text-primary login-spinner" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      </form>
+      <div class="messages"></div>
+    </main>
+  </body>
 </html>

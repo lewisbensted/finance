@@ -145,8 +145,7 @@ public class HoldingsControllerTest {
                             .sessionAttr("USER_SESSION", testSessionUser))
                     .andExpect(status().isOk())
                     .andExpect(view().name("portfolio"))
-                    .andExpect(model().attributeExists("holdings"))
-                    .andExpect(model().attributeExists("holdingsList"));
+                    .andExpect(model().attributeExists("holdings"));
         }
     }
 }

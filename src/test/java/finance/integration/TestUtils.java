@@ -5,14 +5,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import finance.dtos.*;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
 import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -118,9 +119,13 @@ public class TestUtils {
         );
     }
 
-    public ResponseEntity<PageResponse<TransactionDTO>> getTransactions(HttpHeaders headers) {
+    public ResponseEntity<PageResponse<TransactionDTO>> getTransactions(HttpHeaders headers, Pageable pageable) {
         return restTemplate.exchange(
-                "/api/transactions",
+                UriComponentsBuilder.fromPath("/api/transactions")
+                        .queryParam("page", pageable.getPageNumber())
+                        .queryParam("size", pageable.getPageSize())
+                        .build()
+                        .toUri(),
                 HttpMethod.GET,
                 new HttpEntity<>(headers),
                 new ParameterizedTypeReference<>() {

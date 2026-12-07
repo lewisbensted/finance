@@ -29,7 +29,8 @@ public class TradingService {
     private final TradingRepository transactionRepository;
     private final StockService stockService;
 
-    public TradingService(UserRepository userRepository, TradingRepository transactionRepository, StockService stockService) {
+    public TradingService(UserRepository userRepository, TradingRepository transactionRepository,
+            StockService stockService) {
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.stockService = stockService;
@@ -94,15 +95,17 @@ public class TradingService {
     }
 
     @Transactional(rollbackFor = InsufficientFundsException.class)
-    public TransactionExecutionResult executeTransactions(Long userId, TransactionType type, List<TransactionRequestDTO> transactions) {
+    public TransactionExecutionResult executeTransactions(Long userId, TransactionType type,
+            List<TransactionRequestDTO> transactions) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         if (transactions.isEmpty()) {
-            return new TransactionExecutionResult(List.of(), user.getBalance()) ;
+            return new TransactionExecutionResult(List.of(), user.getBalance());
         }
 
-        Map<String, StockResultDTO> prices = stockService.fetchPrices(transactions.stream().map(TransactionRequestDTO::symbol).toArray(String[]::new));
+        Map<String, StockResultDTO> prices = stockService
+                .fetchPrices(transactions.stream().map(TransactionRequestDTO::symbol).toArray(String[]::new));
 
         List<TransactionResultDTO> results = new ArrayList<>();
 
@@ -110,7 +113,8 @@ public class TradingService {
 
         for (TransactionRequestDTO transaction : transactions) {
             StockResultDTO fetch = prices.get(transaction.symbol());
-            if (fetch == null || fetch.error() != null) continue;
+            if (fetch == null || fetch.error() != null)
+                continue;
             if (type == BUY) {
                 BigDecimal cost = BigDecimal.valueOf(transaction.quantity())
                         .multiply(fetch.stock().latestPrice());
@@ -121,14 +125,12 @@ public class TradingService {
         if (type == BUY && runningCost.compareTo(user.getBalance()) > 0)
             throw new InsufficientFundsException("Insufficient funds for all transactions");
 
-
         for (TransactionRequestDTO transaction : transactions) {
             StockResultDTO fetch = prices.get(transaction.symbol());
             if (fetch == null) {
                 results.add(new TransactionResultDTO(
                         transaction,
-                        new ItemErrorDTO(INTERNAL_ERROR, "No price returned")
-                ));
+                        new ItemErrorDTO(INTERNAL_ERROR, "No price returned")));
                 continue;
             }
             if (fetch.error() != null) {
@@ -139,19 +141,22 @@ public class TradingService {
             try {
                 if (type == BUY) {
                     buy(user, stock, transaction.quantity());
-                } else
+                } else {
                     sell(user, stock, transaction.quantity());
+                }
                 results.add(new TransactionResultDTO(transaction, null));
 
             } catch (InsufficientSharesException e) {
-                results.add(new TransactionResultDTO(transaction, new ItemErrorDTO(INSUFFICIENT_SHARES, e.getMessage())));
+                results.add(
+                        new TransactionResultDTO(transaction, new ItemErrorDTO(INSUFFICIENT_SHARES, e.getMessage())));
             } catch (IllegalArgumentException e) {
                 results.add(new TransactionResultDTO(transaction, new ItemErrorDTO(INVALID_REQUEST, e.getMessage())));
             } catch (Exception e) {
-                results.add(new TransactionResultDTO(transaction, new ItemErrorDTO(INTERNAL_ERROR, "Unexpected error")));
+                results.add(
+                        new TransactionResultDTO(transaction, new ItemErrorDTO(INTERNAL_ERROR, "Unexpected error")));
             }
         }
-        return new TransactionExecutionResult(results, user.getBalance()) ;
+        return new TransactionExecutionResult(results, user.getBalance());
     }
 
     public Page<TransactionDTO> fetchTransactions(Long userId, Pageable pageable) {

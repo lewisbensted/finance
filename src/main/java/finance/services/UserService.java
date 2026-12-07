@@ -31,16 +31,20 @@ public class UserService {
         userRepository.findByUsername(dto.username()).ifPresent(e -> {
             throw new RegistrationException("Username already taken");
         });
-        if (!dto.password().equals(dto.passwordRepeat())) throw new RegistrationException("Passwords do not match");
+        if (!dto.password().equals(dto.passwordRepeat())) {
+            throw new RegistrationException("Passwords do not match");
+        }
         User newUser = new User(dto.username(), dto.email(), dto.firstName(), dto.lastName(), hash(dto.password()));
         return userRepository.save(newUser);
     }
 
     @Transactional
     public User login(LoginDTO dto) {
-        User user = userRepository.findByUsername(dto.username()).orElseThrow(() -> new AuthenticationException(INVALID_CREDENTIALS, "Invalid username or password"));
-        if (!compare(dto.password(), user.getPasswordHash()))
+        User user = userRepository.findByUsername(dto.username())
+                .orElseThrow(() -> new AuthenticationException(INVALID_CREDENTIALS, "Invalid username or password"));
+        if (!compare(dto.password(), user.getPasswordHash())) {
             throw new AuthenticationException(INVALID_CREDENTIALS, "Invalid username or password");
+        }
         return user;
     }
 
@@ -48,8 +52,9 @@ public class UserService {
     public void changePassword(Long userId, PasswordDTO dto) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
-        if (!compare(dto.password(), user.getPasswordHash()))
+        if (!compare(dto.password(), user.getPasswordHash())) {
             throw new AuthenticationException(INVALID_CREDENTIALS, "Incorrect password");
+        }
         user.changePassword(dto.newPassword());
         userRepository.save(user);
     }

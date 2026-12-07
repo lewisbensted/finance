@@ -58,7 +58,7 @@ public class HoldingController {
     }
 
     @GetMapping("/portfolio")
-    public String portfolio(HttpSession session, Model model) {
+    public String getPortfolioPage(HttpSession session, Model model) {
         SessionUser sessionUser;
 
         try {
