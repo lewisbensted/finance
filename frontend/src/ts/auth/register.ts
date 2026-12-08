@@ -1,11 +1,11 @@
 import { displayMessages } from "../modal.js";
-import { ErrorDTO, ValidationErrorDTO } from "../types/ApiResponse.js";
+import type { ErrorDTO, ValidationErrorDTO } from "../types/ApiResponse.js";
 import { CustomError } from "../types/CustomError.js";
-import { RegisterForm } from "../types/HTMLForms.js";
+import type { RegisterForm } from "../types/HTMLForms.js";
 
-const registerButton = document.querySelector<HTMLButtonElement>(".register-button")!;
-const registerSpinner = document.querySelector<HTMLElement>(".register-spinner")!;
-const registerForm = document.querySelector<RegisterForm>(".register-form")!;
+const registerButton = document.querySelector<HTMLButtonElement>("#register-button")!;
+const registerSpinner = document.querySelector<HTMLElement>("#register-spinner")!;
+const registerForm = document.querySelector<RegisterForm>("#register-form")!;
 
 registerForm.addEventListener("submit", async (event) => {
 	event.preventDefault();

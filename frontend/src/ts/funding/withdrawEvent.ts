@@ -9,7 +9,7 @@ import { fundMessage } from "./depositEvent.js";
 import { fundAccount } from "./fundAccount.js";
 import { depositBtn, fundInput, fundSpinner, withdrawBtn } from "./funding.js";
 
-const withdrawForm = document.querySelector<HTMLElement>(".withdraw-form")!;
+const withdrawForm = document.getElementById("withdraw-form")!;
 withdrawForm.addEventListener("submit", async (e) => {
 	e.preventDefault();
 	if (transactionInProgress) return;

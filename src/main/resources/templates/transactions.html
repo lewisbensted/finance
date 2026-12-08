@@ -1,57 +1,92 @@
 <!doctype html>
 <html
-	xmlns:th="http://www.thymeleaf.org"
-	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-	layout:decorate="~{layout}"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout}"
 >
-	<head>
-		<title>Transactions</title>
-	</head>
+  <head>
+    <title>Transactions</title>
 
-	<body>
-		<main layout:fragment="content">
-			<h1>Transactions</h1>
+    <script th:inline="javascript">
+      window.initialTransactions = /*[[${transactions.content}]]*/ [];
+    </script>
 
-			<th:block th:if="${transactions.hasContent()}">
-				<div class="table-container">
-					<table>
-						<thead>
-							<tr>
-								<th>Company Name</th>
-								<th>Symbol</th>
-								<th>Shares</th>
-								<th>Value</th>
-								<th>Type</th>
-							</tr>
-						</thead>
+    <!-- Development -->
+    <th:block th:if="${@environment.acceptsProfiles('dev')}">
+      <script
+        type="module"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/transactions/loadTransactions.ts'}"
+      ></script>
+    </th:block>
 
-						<tbody>
-							<tr
-								class="transaction"
-								th:each="transaction : ${transactions.content}"
-							>
-								<td th:text="${transaction.companyName}"></td>
+    <!-- Production -->
+    <th:block th:if="${@environment.acceptsProfiles('prod')}">
+      <script type="module" src="/dist/assets/loadTransactions.js"></script>
+    </th:block>
+  </head>
 
-								<td class="symbol" th:text="${transaction.symbol}"></td>
+  <body>
+    <main layout:fragment="content">
+      <h1>Transactions</h1>
 
-								<td class="current-shares" th:text="${transaction.shares}"></td>
+      <th:block th:if="${transactions.hasContent()}">
+        <div class="table-container mb-3">
+          <table>
+            <thead>
+              <tr>
+                <th>Company Name</th>
+                <th>Symbol</th>
+                <th>Shares</th>
+                <th>Value</th>
+                <th>Type</th>
+              </tr>
+            </thead>
 
-								<td class="value" th:text="${transaction.shares * transaction.price}"></td>
-									
-								</td><td class="type" th:text="${transaction.transactionType}"></td>
-									
-								</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
+            <tbody>
+              <tr
+                class="transaction"
+                th:each="transaction : ${transactions.content}"
+              >
+                <td th:text="${transaction.companyName}"></td>
 
-				<div class="message-container">
-					<span class="message"></span>
-				</div>
-			</th:block>
+                <td class="symbol" th:text="${transaction.symbol}"></td>
 
-			<span th:unless="${transactions.hasContent()}"> No transactions to display! </span>
-		</main>
-	</body>
+                <td class="current-shares" th:text="${transaction.shares}"></td>
+
+                <td
+                  class="value"
+                  th:text="${transaction.shares * transaction.price}"
+                ></td>
+
+                <td class="type" th:text="${transaction.transactionType}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mb-3">
+          <button class="btn btn-primary" id="load-transactions-button">
+            Load more
+          </button>
+          <div
+            class="spinner"
+            id="load-transactions-spinner"
+            style="display: none"
+          >
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="message-container">
+          <span class="message"></span>
+        </div>
+      </th:block>
+
+      <span th:unless="${transactions.hasContent()}">
+        No transactions to display!
+      </span>
+    </main>
+  </body>
 </html>

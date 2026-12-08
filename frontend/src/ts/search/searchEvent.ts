@@ -12,7 +12,7 @@ import { updateTableUI } from "../utils/updateTableUI.js";
 
 const message = document.querySelector(".message")!;
 
-const quoteSpinner = document.querySelector<HTMLElement>(".quote-spinner")!;
+const quoteSpinner = document.querySelector<HTMLElement>("#quote-spinner")!;
 const quoteButton = document.querySelector<HTMLInputElement>(".quote-button")!;
 const quoteTable = document.querySelector<HTMLElement>("table")!;
 
@@ -32,7 +32,7 @@ const quoteForm = document.getElementById("quote-form");
 quoteForm!.addEventListener("submit", async (e) => {
 	e.preventDefault();
 
-	const shareSymbol = document.querySelector<HTMLInputElement>(".quote-input")!.value.trim().toUpperCase();
+	const shareSymbol = document.querySelector<HTMLInputElement>("#quote-input")!.value.trim().toUpperCase();
 	if (!shareSymbol) {
 		message.textContent = "Invalid input - please enter a symbol.";
 		return;

@@ -79,7 +79,7 @@
                 <td>
                   <input
                     type="number"
-                    class="sell-input"
+                    class="sell-input input"
                     form="sell-form"
                     disabled
                     step="1"
@@ -89,7 +89,7 @@
                 <td>
                   <input
                     type="number"
-                    class="buy-input"
+                    class="buy-input input"
                     form="buy-form"
                     disabled
                     step="1"
@@ -141,7 +141,8 @@
                     </button>
 
                     <div
-                      class="spinner-border text-primary sell-spinner"
+                      id="sell-spinner"
+                      class="spinner-border text-primary spinner"
                       role="status"
                     >
                       <span class="visually-hidden">Loading...</span>
@@ -160,7 +161,8 @@
                     </button>
 
                     <div
-                      class="spinner-border text-primary buy-spinner"
+                      id="buy-spinner"
+                      class="spinner-border text-primary spinner"
                       role="status"
                     >
                       <span class="visually-hidden">Loading...</span>

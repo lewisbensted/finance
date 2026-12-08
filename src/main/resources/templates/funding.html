@@ -5,7 +5,6 @@
   layout:decorate="~{layout}"
 >
   <head>
-    <meta charset="UTF-8" />
     <title>Funding</title>
 
     <!-- Development -->
@@ -16,50 +15,58 @@
       ></script>
     </th:block>
 
-     <!-- Production -->
+    <!-- Production -->
     <th:block th:if="${@environment.acceptsProfiles('prod')}">
       <script type="module" src="/dist/assets/funding.js"></script>
     </th:block>
   </head>
+
   <body>
     <main layout:fragment="content">
       <h1>Funding</h1>
-      <div class="fund-form">
+      <div class="mb-3">
         <button class="btn btn-primary" id="deposit-toggle">Deposit</button>
         <button class="btn" id="withdraw-toggle">Withdraw</button>
       </div>
 
-      <div>
+      <div class="mb-3">
         <input
           autocomplete="off"
           autofocus
-          class="form-control mx-auto w-auto fund-input"
+          class="form-control mx-auto w-auto input"
+          id="fund-input"
           name="amount"
           placeholder="$"
           type="number"
           step="0.01"
           min="0.01"
+          required
         />
+      </div>
 
-        <div class="fund-form">
-          <form class="deposit-form">
-            <button class="btn btn-primary" id="deposit-btn">Deposit</button>
-          </form>
-          <form class="withdraw-form">
-            <button
-              class="btn btn-primary"
-              id="withdraw-btn"
-              style="display: none"
-            >
-              Withdraw
-            </button>
-          </form>
-          <div class="spinner-border text-primary fund-spinner" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
+      <div class="mb-3">
+        <form id="deposit-form">
+          <button class="btn btn-primary" id="deposit-btn">Deposit</button>
+        </form>
+        <form id="withdraw-form">
+          <button
+            class="btn btn-primary"
+            id="withdraw-btn"
+            style="display: none"
+          >
+            Withdraw
+          </button>
+        </form>
+        <div
+          class="spinner-border text-primary spinner"
+          id="fund-spinner"
+          role="status"
+        >
+          <span class="visually-hidden">Loading...</span>
         </div>
       </div>
-      <div>
+
+      <div class="mb-3">
         <span>Balance</span>
 
         <div class="balance">

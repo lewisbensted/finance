@@ -10,13 +10,14 @@ import { depositBtn, fundInput, fundSpinner, withdrawBtn } from "./funding.js";
 
 export const fundMessage = document.querySelector<HTMLElement>(".fund-message")!;
 
-const depositForm = document.querySelector<HTMLElement>(".deposit-form")!;
+const depositForm = document.getElementById("deposit-form")!;
 depositForm.addEventListener("submit", async (e) => {
 	e.preventDefault();
 	if (transactionInProgress) return;
 	setTransactionInProgress(true);
 
 	const amount = Number(fundInput!.value);
+	console.log(amount)
 
 	fundMessage.textContent = "";
 	if (!Number.isFinite(amount) || !fundInput!.checkValidity()) {

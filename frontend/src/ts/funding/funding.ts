@@ -12,8 +12,8 @@ withdrawToggle!.addEventListener("click", () => {
 
 export const depositBtn = document.getElementById("deposit-btn")!;
 export const withdrawBtn = document.getElementById("withdraw-btn")!;
-export const fundInput = document.querySelector<HTMLInputElement>(".fund-input");
-export const fundSpinner = document.querySelector<HTMLElement>(".fund-spinner")!;
+export const fundInput = document.querySelector<HTMLInputElement>("#fund-input");
+export const fundSpinner = document.querySelector<HTMLElement>("#fund-spinner")!;
 
 void handleFetchBalance();
 

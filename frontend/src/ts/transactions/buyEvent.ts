@@ -10,7 +10,7 @@ import { displayMessages } from "../modal.js";
 import { CustomError } from "../types/CustomError.js";
 
 export const portfolioMessage = document.querySelector<HTMLElement>(".portfolio-message")!;
-const buySpinner = document.querySelector<HTMLElement>(".buy-spinner")!;
+const buySpinner = document.querySelector<HTMLElement>("#buy-spinner")!;
 const buyButton = document.querySelector<HTMLButtonElement>(".buy-button")!;
 
 const buyForm = document.getElementById("buy-form")!;

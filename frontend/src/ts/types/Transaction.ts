@@ -1,3 +1,11 @@
+export interface HistoricalTransaction {
+	companyName: string;
+	symbol: string;
+	shars: number;
+	price: number;
+	transactionType: TransactionType;
+}
+
 export interface Transaction {
 	symbol: string;
 	quantity: number;
@@ -8,7 +16,7 @@ export interface TransactionResponse {
 	balance: number;
 }
 
-export type OperationType = "BUY" | "SELL" | "FETCH" | "DEPOSIT" | "WITHDRAW" ;
+export type OperationType = "BUY" | "SELL" | "FETCH" | "DEPOSIT" | "WITHDRAW";
 export type TransactionType = "BUY" | "SELL";
 export type FundType = "DEPOSIT" | "WITHDRAW";
 export type Page = "SEARCH" | "PORTFOLIO";

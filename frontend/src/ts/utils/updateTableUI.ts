@@ -8,7 +8,7 @@ import { updateRowUI } from "./updateRowUI.js";
 const totalCell = document.querySelector<HTMLElement>(".total");
 const buyButton = document.querySelector<HTMLButtonElement>(".buy-button")!;
 const sellButton = document.querySelector<HTMLButtonElement>(".sell-button")!;
-const buySpinner = document.querySelector<HTMLElement>(".buy-spinner")!;
+const buySpinner = document.querySelector<HTMLElement>("#buy-spinner")!;
 const buyTotalCell = document.querySelector<HTMLElement>(".buy-total")!;
 const sellTotalCell = document.querySelector<HTMLElement>(".sell-total")!;
 
