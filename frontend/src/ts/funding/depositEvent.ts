@@ -8,7 +8,7 @@ import { applyDomUpdates, domUpdates } from "../utils/domUpdates.js";
 import { fundAccount } from "./fundAccount.js";
 import { depositBtn, fundInput, fundSpinner, withdrawBtn } from "./funding.js";
 
-export const fundMessage = document.querySelector<HTMLElement>(".fund-message")!;
+export const message = document.querySelector<HTMLElement>(".message")!;
 
 const depositForm = document.getElementById("deposit-form")!;
 depositForm.addEventListener("submit", async (e) => {
@@ -17,11 +17,10 @@ depositForm.addEventListener("submit", async (e) => {
 	setTransactionInProgress(true);
 
 	const amount = Number(fundInput!.value);
-	console.log(amount)
 
-	fundMessage.textContent = "";
+	message.textContent = "";
 	if (!Number.isFinite(amount) || !fundInput!.checkValidity()) {
-		fundMessage.textContent = "Invalid input - must be a valid positive denomination";
+		message.textContent = "Invalid input - must be a valid positive denomination";
 		setTransactionInProgress(false);
 		return;
 	}

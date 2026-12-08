@@ -1,11 +1,10 @@
-
 import { handleFetchBalance } from "../balance/handleFetchBalance.js";
 import { createHolding, currentHoldingsMap, resetHoldings } from "../holding/holdingOperations.js";
 import { handleFetchPrices } from "../prices/handleFetchPrices.js";
 import { handleFetchShares } from "../shares/handleFetchShares.js";
 
 import { applyDomUpdates, domUpdates } from "../utils/domUpdates.js";
-import {  startPollPrices, stopPollPrices } from "../utils/pollPrices.js";
+import { startPollPrices, stopPollPrices } from "../utils/pollPrices.js";
 
 import { sumInputs } from "../utils/sumInputs.js";
 import { updateTableUI } from "../utils/updateTableUI.js";
@@ -13,7 +12,7 @@ import { updateTableUI } from "../utils/updateTableUI.js";
 const message = document.querySelector(".message")!;
 
 const quoteSpinner = document.querySelector<HTMLElement>("#quote-spinner")!;
-const quoteButton = document.querySelector<HTMLInputElement>(".quote-button")!;
+const quoteButton = document.querySelector<HTMLInputElement>("#quote-button")!;
 const quoteTable = document.querySelector<HTMLElement>("table")!;
 
 void handleFetchBalance();
@@ -32,7 +31,10 @@ const quoteForm = document.getElementById("quote-form");
 quoteForm!.addEventListener("submit", async (e) => {
 	e.preventDefault();
 
-	const shareSymbol = document.querySelector<HTMLInputElement>("#quote-input")!.value.trim().toUpperCase();
+	const shareSymbol = document
+		.querySelector<HTMLInputElement>("#quote-input")!
+		.value.trim()
+		.toUpperCase();
 	if (!shareSymbol) {
 		message.textContent = "Invalid input - please enter a symbol.";
 		return;

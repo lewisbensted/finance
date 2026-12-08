@@ -57,21 +57,23 @@
             Withdraw
           </button>
         </form>
-        <div
-          class="spinner-border text-primary spinner"
-          id="fund-spinner"
-          role="status"
-        >
-          <span class="visually-hidden">Loading...</span>
+        <div class="d-flex justify-content-center">
+          <div
+            class="spinner-border text-primary spinner"
+            id="fund-spinner"
+            role="status"
+          >
+            <span class="visually-hidden">Loading...</span>
+          </div>
         </div>
       </div>
 
       <div class="mb-3">
         <span>Balance</span>
 
-        <div class="balance">
+        <div id="balance-cell">
           <div
-            class="spinner-border spinner-border-sm text-primary balance-spinner"
+            class="spinner-border spinner-border-sm text-primary spinner"
             role="status"
           >
             <span class="visually-hidden">Loading...</span>
@@ -79,7 +81,7 @@
         </div>
       </div>
       <div class="message-container">
-        <span class="fund-message"></span>
+        <span class="message"></span>
       </div>
     </main>
   </body>

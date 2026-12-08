@@ -5,7 +5,7 @@ import { displayToast } from "../toast.js";
 import { setTransactionInProgress, transactionInProgress } from "../transactionInProgress.js";
 import { CustomError } from "../types/CustomError.js";
 import { applyDomUpdates, domUpdates } from "../utils/domUpdates.js";
-import { fundMessage } from "./depositEvent.js";
+import { message } from "./depositEvent.js";
 import { fundAccount } from "./fundAccount.js";
 import { depositBtn, fundInput, fundSpinner, withdrawBtn } from "./funding.js";
 
@@ -17,16 +17,16 @@ withdrawForm.addEventListener("submit", async (e) => {
 
 	const amount = Number(fundInput!.value);
 
-	fundMessage.textContent = "";
+	message.textContent = "";
 	if (!Number.isFinite(amount) || !fundInput!.checkValidity()) {
-		fundMessage.textContent = "Invalid input - must be a valid positive denomination.";
+		message.textContent = "Invalid input - must be a valid positive denomination.";
 		setTransactionInProgress(false);
 		return;
 	}
 
 	const balance = getBalanceState()?.balance;
 	if (balance === undefined || amount > balance) {
-		fundMessage.textContent = "Insufficient funds - cannot withdraw more than current balance.";
+		message.textContent = "Insufficient funds - cannot withdraw more than current balance.";
 		setTransactionInProgress(false);
 		return;
 	}

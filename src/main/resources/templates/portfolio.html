@@ -103,7 +103,7 @@
                 <td></td>
                 <td></td>
                 <td class="footer">Total</td>
-                <td class="total">
+                <td id="total">
                   <div
                     class="spinner-border spinner-border-sm text-primary"
                     role="status"
@@ -111,8 +111,8 @@
                     <span class="visually-hidden">Loading...</span>
                   </div>
                 </td>
-                <td class="sell-total"></td>
-                <td class="buy-total"></td>
+                <td id="sell-total"></td>
+                <td id="buy-total"></td>
               </tr>
 
               <tr>
@@ -121,9 +121,9 @@
                 <td></td>
                 <td class="footer">Balance</td>
 
-                <td class="balance">
+                <td id="balance-cell">
                   <div
-                    class="spinner-border spinner-border-sm text-primary balance-spinner"
+                    class="spinner-border spinner-border-sm text-primary spinner"
                     role="status"
                   >
                     <span class="visually-hidden">Loading...</span>
@@ -134,7 +134,8 @@
                   <form id="sell-form">
                     <button
                       type="submit"
-                      class="btn btn-primary sell-button"
+                      class="btn btn-primary"
+                      id="sell-button"
                       disabled
                     >
                       Sell
@@ -154,7 +155,8 @@
                   <form id="buy-form">
                     <button
                       type="submit"
-                      class="btn btn-primary buy-button"
+                      class="btn btn-primary"
+                      id="buy-button"
                       disabled
                     >
                       Buy
@@ -175,7 +177,7 @@
         </div>
 
         <div class="message-container">
-          <span class="portfolio-message"></span>
+          <span class="message"></span>
         </div>
       </th:block>
 
