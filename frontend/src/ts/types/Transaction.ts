@@ -6,6 +6,19 @@ export interface HistoricalTransaction {
 	transactionType: TransactionType;
 }
 
+export interface TransactionLoadState {
+	transactions: HistoricalTransaction[];
+	currentPage: number;
+	hasNext: boolean;
+	isLoading: boolean;
+}
+
+export interface TransactionPageResponse {
+	content: HistoricalTransaction[];
+	number: number;
+	last: boolean;
+}
+
 export interface Transaction {
 	symbol: string;
 	quantity: number;

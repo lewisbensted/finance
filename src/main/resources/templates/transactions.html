@@ -6,23 +6,26 @@
 >
   <head>
     <title>Transactions</title>
-    <br />
 
     <script th:inline="javascript">
+      window.hasNext = /*[[${!transactions.last}]]*/ false;
+      window.currentPage = /*[[${transactions.number}]]*/ 0;
       window.initialTransactions = /*[[${transactions.content}]]*/ [];
     </script>
 
-    <!-- Development -->
-    <th:block th:if="${@environment.acceptsProfiles('dev')}">
-      <script
-        type="module"
-        th:src="${@environment.getProperty('vite.server') + '/src/ts/transactions/loadTransactions.ts'}"
-      ></script>
-    </th:block>
+    <th:block th:if="${transactions.hasContent()}">
+      <!-- Development -->
+      <th:block th:if="${@environment.acceptsProfiles('dev')}">
+        <script
+          type="module"
+          th:src="${@environment.getProperty('vite.server') + '/src/ts/transactions/loadTransactions.ts'}"
+        ></script>
+      </th:block>
 
-    <!-- Production -->
-    <th:block th:if="${@environment.acceptsProfiles('prod')}">
-      <script type="module" src="/dist/assets/loadTransactions.js"></script>
+      <!-- Production -->
+      <th:block th:if="${@environment.acceptsProfiles('prod')}">
+        <script type="module" src="/dist/assets/loadTransactions.js"></script>
+      </th:block>
     </th:block>
   </head>
 
@@ -69,12 +72,12 @@
           <button class="btn btn-primary" id="load-transactions-button">
             Load more
           </button>
-          <div
-            class="spinner"
-            id="load-transactions-spinner"
-            style="display: none"
-          >
-            <div class="spinner-border" role="status">
+          <div class="d-flex justify-content-center">
+            <div
+              class="spinner-border spinner text-primary"
+              id="load-transactions-spinner"
+              role="status"
+            >
               <span class="visually-hidden">Loading...</span>
             </div>
           </div>

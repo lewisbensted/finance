@@ -23,6 +23,7 @@ export default defineConfig({
                 portfolio: 'src/ts/portfolio/portfolio.ts',
                 searchEvent: 'src/ts/search/searchEvent.ts',
                 transactions: 'src/ts/transactions/index.ts',
+                loadTransactions: 'src/ts/transactions/loadTransactions.ts',
             },
             output: {
                 entryFileNames: 'assets/[name].js',
