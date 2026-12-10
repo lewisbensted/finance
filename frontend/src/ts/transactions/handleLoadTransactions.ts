@@ -1,11 +1,8 @@
 import { CustomError } from "../types/CustomError";
-import { HistoricalTransaction, TransactionPageResponse } from "../types/Transaction";
+import { TransactionPageResponse } from "../types/Transaction";
 import { isErrorDTO } from "../utils/isErrorDTO";
 
-export const handleLoadTransactions = async (
-	transactions: HistoricalTransaction[],
-	page: number,
-) => {
+export const handleLoadTransactions = async (page: number) => {
 	const res = await fetch(`/api/transactions?page=${page}`, {
 		headers: {
 			"Content-Type": "application/json",
@@ -20,7 +17,6 @@ export const handleLoadTransactions = async (
 		throw new CustomError(body.message, res.status, body.code);
 	}
 	assertPageResponse(body);
-
 	return body;
 };
 

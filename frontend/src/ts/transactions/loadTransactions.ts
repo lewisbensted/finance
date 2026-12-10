@@ -1,8 +1,5 @@
-import type {
-	HistoricalTransaction,
-	Transaction,
-	TransactionLoadState,
-} from "../types/Transaction";
+import type { TransactionLoadState } from "../types/Transaction";
+import { appendTransactions } from "./appendTransactions";
 import { handleLoadTransactions } from "./handleLoadTransactions";
 
 const loadTransactionsButton = document.querySelector<HTMLButtonElement>(
@@ -10,30 +7,44 @@ const loadTransactionsButton = document.querySelector<HTMLButtonElement>(
 )!;
 const loadTransactionsSpinner = document.querySelector<HTMLElement>("#load-transactions-spinner")!;
 
-const transactionLoadState: TransactionLoadState = {
-	transactions: [...window.initialTransactions],
-	currentPage: window.currentPage,
-	hasNext: window.hasNext,
-	isLoading: false,
-};
+const transactionLoadState: TransactionLoadState = { ...window.transactionLoadState };
 
-loadTransactionsButton.addEventListener("click", async (e) => {
-	e.preventDefault();
+const tableContainer = document.querySelector(".table-container");
+const sentinel = document.querySelector("#scroll-sentinel");
+
+const loadNextPage = async () => {
 	if (transactionLoadState.isLoading || !transactionLoadState.hasNext) return;
 
 	transactionLoadState.isLoading = true;
 	loadTransactionsSpinner.style.setProperty("display", "flex", "important");
-	loadTransactionsButton.style.display = "none";
 
 	try {
-		await handleLoadTransactions(
-			transactionLoadState.transactions,
-			transactionLoadState.currentPage + 1,
-		);
+		const nextPage = transactionLoadState.currentPage + 1;
+		const { content, last } = await handleLoadTransactions(nextPage);
+		transactionLoadState.hasNext = !last;
+		transactionLoadState.transactions.push(...content);
+		transactionLoadState.currentPage = nextPage;
+		appendTransactions(content);
 	} catch (error) {
+		console.error(error);
 	} finally {
 		transactionLoadState.isLoading = false;
 		loadTransactionsSpinner.style.setProperty("display", "none", "important");
-		loadTransactionsButton.style.display = "";
 	}
-});
+};
+
+const observer = new IntersectionObserver(
+	(entries) => {
+		if (entries[0].isIntersecting) {
+			void loadNextPage();
+		}
+	},
+	{
+		root: tableContainer,
+		threshold: 0,
+	}
+);
+
+if (sentinel) {
+	observer.observe(sentinel);
+}

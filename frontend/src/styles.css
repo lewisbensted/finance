@@ -5,7 +5,7 @@ nav .navbar-brand {
 }
 
 nav .navbar-brand .blue {
-	color: #537fbe;
+	color: rgb(13, 110, 253);
 }
 
 nav .navbar-brand .red {
@@ -95,4 +95,22 @@ table {
 .fund-input {
 	appearance: textfield;
 	-moz-appearance: textfield;
+}
+
+.table-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 8px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: rgb(13, 110, 253);
+    border-radius: 8px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: #0b3979;
 }

@@ -1,7 +1,7 @@
 export interface HistoricalTransaction {
 	companyName: string;
 	symbol: string;
-	shars: number;
+	shares: number;
 	price: number;
 	transactionType: TransactionType;
 }

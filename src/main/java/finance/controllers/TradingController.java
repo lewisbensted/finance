@@ -30,113 +30,113 @@ import static finance.entities.TransactionType.SELL;
 
 @Controller
 public class TradingController {
-    private final TradingService transactionService;
-    private final RateLimiter rateLimiter;
+        private final TradingService transactionService;
+        private final RateLimiter rateLimiter;
 
-    TradingController(TradingService transactionService, @Qualifier("tradeRateLimiter") RateLimiter rateLimiter) {
-        this.transactionService = transactionService;
-        this.rateLimiter = rateLimiter;
-    }
-
-    @PostMapping(value = "/api/buy")
-    ResponseEntity<ApiResponse<TransactionResponseDTO>> buyStocks(HttpSession session,
-                                                                  @RequestBody List<TransactionRequestDTO> transactions) {
-        SessionUser sessionUser = authenticateUser(session);
-        checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
-
-        Map<String, ItemErrorDTO> errorFields = new HashMap<>();
-        Map<String, Long> successful = new HashMap<>();
-        TransactionExecutionResult transactionResults = transactionService.executeTransactions(sessionUser.id(),
-                BUY,
-                transactions);
-
-        for (TransactionResultDTO transactionResult : transactionResults.transactions()) {
-            String symbol = transactionResult.transaction().symbol();
-            if (transactionResult.error() != null)
-                errorFields.put(symbol, transactionResult.error());
-            else
-                successful.put(symbol, transactionResult.transaction().quantity());
+        TradingController(TradingService transactionService, @Qualifier("tradeRateLimiter") RateLimiter rateLimiter) {
+                this.transactionService = transactionService;
+                this.rateLimiter = rateLimiter;
         }
 
-        boolean allFailed = successful.isEmpty();
-        return ResponseEntity.status(allFailed ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.OK)
-                .body(new ApiResponse<>(
-                        new TransactionResponseDTO(successful, transactionResults.balance()),
-                        errorFields.isEmpty()
-                                ? null
-                                : new ErrorDTO(allFailed ? OPERATION_FAILED
-                                : OPERATION_PARTIALLY_FAILED,
-                                String.format("Failed to execute %s transactions",
-                                        allFailed ? "all"
-                                                : "some"),
-                                errorFields)));
+        @PostMapping(value = "/api/buy")
+        ResponseEntity<ApiResponse<TransactionResponseDTO>> buyStocks(HttpSession session,
+                        @RequestBody List<TransactionRequestDTO> transactions) {
+                SessionUser sessionUser = authenticateUser(session);
+                checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
-    }
+                Map<String, ItemErrorDTO> errorFields = new HashMap<>();
+                Map<String, Long> successful = new HashMap<>();
+                TransactionExecutionResult transactionResults = transactionService.executeTransactions(sessionUser.id(),
+                                BUY,
+                                transactions);
 
-    @PostMapping(value = "/api/sell")
-    ResponseEntity<ApiResponse<TransactionResponseDTO>> sellStocks(HttpSession session,
-                                                                   @RequestBody List<TransactionRequestDTO> transactions) {
-        SessionUser sessionUser = authenticateUser(session);
-        checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
+                for (TransactionResultDTO transactionResult : transactionResults.transactions()) {
+                        String symbol = transactionResult.transaction().symbol();
+                        if (transactionResult.error() != null)
+                                errorFields.put(symbol, transactionResult.error());
+                        else
+                                successful.put(symbol, transactionResult.transaction().quantity());
+                }
 
-        Map<String, ItemErrorDTO> errorFields = new HashMap<>();
-        Map<String, Long> successful = new HashMap<>();
-        TransactionExecutionResult transactionResults = transactionService.executeTransactions(sessionUser.id(),
-                SELL,
-                transactions);
+                boolean allFailed = successful.isEmpty();
+                return ResponseEntity.status(allFailed ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.OK)
+                                .body(new ApiResponse<>(
+                                                new TransactionResponseDTO(successful, transactionResults.balance()),
+                                                errorFields.isEmpty()
+                                                                ? null
+                                                                : new ErrorDTO(allFailed ? OPERATION_FAILED
+                                                                                : OPERATION_PARTIALLY_FAILED,
+                                                                                String.format("Failed to execute %s transactions",
+                                                                                                allFailed ? "all"
+                                                                                                                : "some"),
+                                                                                errorFields)));
 
-        for (TransactionResultDTO transactionResult : transactionResults.transactions()) {
-            String symbol = transactionResult.transaction().symbol();
-            if (transactionResult.error() != null)
-                errorFields.put(transactionResult.transaction().symbol(), transactionResult.error());
-            else
-                successful.put(symbol, transactionResult.transaction().quantity());
         }
 
-        boolean allFailed = successful.isEmpty();
-        return ResponseEntity.status(allFailed ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.OK)
-                .body(new ApiResponse<>(
-                        new TransactionResponseDTO(successful, transactionResults.balance()),
-                        errorFields.isEmpty() ? null
-                                : new ErrorDTO(allFailed ? OPERATION_FAILED
-                                : OPERATION_PARTIALLY_FAILED,
-                                String.format("Failed to execute %s transactions",
-                                        allFailed ? "all"
-                                                : "some"),
-                                errorFields)));
-    }
+        @PostMapping(value = "/api/sell")
+        ResponseEntity<ApiResponse<TransactionResponseDTO>> sellStocks(HttpSession session,
+                        @RequestBody List<TransactionRequestDTO> transactions) {
+                SessionUser sessionUser = authenticateUser(session);
+                checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
-    @GetMapping(value = "/api/transactions")
-    ResponseEntity<PageResponse<TransactionDTO>> fetchTransactions(HttpSession session,
-                                                                   @PageableDefault(size = 5) Pageable pageable,
-                                                                   @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
-        SessionUser sessionUser = authenticateUser(session);
-        checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
+                Map<String, ItemErrorDTO> errorFields = new HashMap<>();
+                Map<String, Long> successful = new HashMap<>();
+                TransactionExecutionResult transactionResults = transactionService.executeTransactions(sessionUser.id(),
+                                SELL,
+                                transactions);
 
-        Pageable safePageable = PageRequest.of(
-                pageable.getPageNumber(),
-                pageable.getPageSize(),
-                Sort.by(direction, "id"));
+                for (TransactionResultDTO transactionResult : transactionResults.transactions()) {
+                        String symbol = transactionResult.transaction().symbol();
+                        if (transactionResult.error() != null)
+                                errorFields.put(transactionResult.transaction().symbol(), transactionResult.error());
+                        else
+                                successful.put(symbol, transactionResult.transaction().quantity());
+                }
 
-        Page<TransactionDTO> transactions = transactionService.fetchTransactions(sessionUser.id(),
-                safePageable);
-        return ResponseEntity.ok().body(PageResponse.from(transactions));
-    }
-
-    @GetMapping("/transactions")
-    public String getTransactionPage(HttpSession session, Model model) {
-        SessionUser sessionUser;
-
-        try {
-            sessionUser = authenticateUser(session);
-        } catch (AuthenticationException e) {
-            return "redirect:/search";
+                boolean allFailed = successful.isEmpty();
+                return ResponseEntity.status(allFailed ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.OK)
+                                .body(new ApiResponse<>(
+                                                new TransactionResponseDTO(successful, transactionResults.balance()),
+                                                errorFields.isEmpty() ? null
+                                                                : new ErrorDTO(allFailed ? OPERATION_FAILED
+                                                                                : OPERATION_PARTIALLY_FAILED,
+                                                                                String.format("Failed to execute %s transactions",
+                                                                                                allFailed ? "all"
+                                                                                                                : "some"),
+                                                                                errorFields)));
         }
 
-        Page<TransactionDTO> transactions = transactionService.fetchTransactions(sessionUser.id(),
-                PageRequest.of(0, 5));
+        @GetMapping(value = "/api/transactions")
+        ResponseEntity<PageResponse<TransactionDTO>> fetchTransactions(HttpSession session,
+                        @PageableDefault(size = 5) Pageable pageable,
+                        @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
+                SessionUser sessionUser = authenticateUser(session);
+                checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
-        model.addAttribute("transactions", transactions);
-        return "transactions";
-    }
+                Pageable safePageable = PageRequest.of(
+                                pageable.getPageNumber(),
+                                pageable.getPageSize(),
+                                Sort.by(Sort.Direction.DESC, "createdAt"));
+
+                Page<TransactionDTO> transactions = transactionService.fetchTransactions(sessionUser.id(),
+                                safePageable);
+                return ResponseEntity.ok().body(PageResponse.from(transactions));
+        }
+
+        @GetMapping("/transactions")
+        public String getTransactionPage(HttpSession session, Model model) {
+                SessionUser sessionUser;
+
+                try {
+                        sessionUser = authenticateUser(session);
+                } catch (AuthenticationException e) {
+                        return "redirect:/search";
+                }
+
+                Page<TransactionDTO> transactions = transactionService.fetchTransactions(sessionUser.id(),
+                                PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt")));
+
+                model.addAttribute("transactions", transactions);
+                return "transactions";
+        }
 }
