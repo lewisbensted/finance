@@ -66,7 +66,7 @@ public class HoldingController {
         } catch (AuthenticationException e) {
             return "redirect:/search";
         }
-        Page<HoldingDTO> holdings = holdingService.fetchHoldings(sessionUser.id(), PageRequest.of(0, 5));
+        Page<HoldingDTO> holdings = holdingService.fetchHoldings(sessionUser.id(), PageRequest.of(0, 10));
 
         model.addAttribute("holdings", holdings);
         return "portfolio";

@@ -1,11 +1,15 @@
 import { HistoricalTransaction } from "../types/Transaction";
 
 export const appendTransactions = (transactions: HistoricalTransaction[]) => {
-	const tbody = document.querySelector("tbody");
+	const tbody = document.querySelector<HTMLTableSectionElement>(".table-container tbody");
 	if (!tbody) return;
+	const sentinel = tbody.querySelector("#scroll-sentinel");
 
 	transactions.forEach((transaction) => {
 		const row = document.createElement("tr");
+
+		const date = new Date(transaction.createdAt);
+		const formattedDate = `${date.toLocaleTimeString("en-GB")} ${date.toLocaleDateString("en-GB")}`;
 
 		const values = [
 			transaction.companyName,
@@ -13,6 +17,7 @@ export const appendTransactions = (transactions: HistoricalTransaction[]) => {
 			transaction.shares,
 			(transaction.shares * transaction.price).toFixed(2),
 			transaction.transactionType,
+			formattedDate,
 		];
 
 		values.forEach((value) => {
@@ -21,6 +26,6 @@ export const appendTransactions = (transactions: HistoricalTransaction[]) => {
 			row.appendChild(cell);
 		});
 
-		tbody.appendChild(row);
+		tbody.insertBefore(row, sentinel);
 	});
 };

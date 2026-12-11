@@ -6,11 +6,21 @@
 >
   <head>
     <title>Portfolio</title>
+
+    <script th:inline="javascript">
+      window.portfolioLoadState = {
+        holdings: /*[[${holdings.content}]]*/ [],
+        currentPage: /*[[${holdings.number}]]*/ 0,
+        hasNext: /*[[${!holdings.last}]]*/ false,
+        isLoading: false,
+      };
+    </script>
+
     <!-- Development -->
     <th:block th:if="${@environment.acceptsProfiles('dev')}">
       <script
         type="module"
-        th:src="${@environment.getProperty('vite.server') + '/src/ts/portfolio/portfolio.ts'}"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/portfolio/index.ts'}"
       ></script>
       <script
         type="module"
@@ -20,7 +30,7 @@
 
     <!-- Production -->
     <th:block th:if="${@environment.acceptsProfiles('prod')}">
-      <script type="module" src="/dist/assets/portfolio.js"></script>
+      <script type="module" src="/dist/assets/index.js"></script>
       <script type="module" src="/dist/assets/transactions.js"></script>
     </th:block>
   </head>
@@ -94,6 +104,19 @@
                     disabled
                     step="1"
                   />
+                </td>
+              </tr>
+              <tr id="scroll-sentinel">
+                <td colspan="6">
+                  <div class="d-flex justify-content-center">
+                    <div
+                      class="spinner-border spinner text-primary mt-1"
+                      id="load-holdings-spinner"
+                      role="status"
+                    >
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
                 </td>
               </tr>
             </tbody>

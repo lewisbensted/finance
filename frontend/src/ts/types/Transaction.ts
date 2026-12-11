@@ -4,6 +4,7 @@ export interface HistoricalTransaction {
 	shares: number;
 	price: number;
 	transactionType: TransactionType;
+	createdAt: string
 }
 
 export interface TransactionLoadState {

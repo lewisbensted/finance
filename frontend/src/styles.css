@@ -48,12 +48,18 @@ table {
 }
 
 .table-container {
-	max-height: 58vh;
-	overflow-y: auto;
+	max-height: 60vh;
 }
 
 .table-container table {
 	width: 100%;
+}
+
+.table-container tbody {
+	display: block;
+	max-height: 300px;
+	overflow-y: auto;
+	scrollbar-gutter: stable;
 }
 
 .table-container thead {
@@ -68,6 +74,14 @@ table {
 	bottom: 0;
 	background-color: #ffffff;
 	z-index: 10;
+}
+
+.table-container thead,
+.table-container tfoot,
+.table-container tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
 }
 
 .message-container {
@@ -97,20 +111,33 @@ table {
 	-moz-appearance: textfield;
 }
 
-.table-container::-webkit-scrollbar {
-    width: 8px;
+.table-container tbody::-webkit-scrollbar {
+	width: 8px;
 }
 
-.table-container::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 8px;
+.table-container tbody::-webkit-scrollbar-track {
+	background: #f1f1f1;
+	border-radius: 8px;
 }
 
-.table-container::-webkit-scrollbar-thumb {
-    background: rgb(13, 110, 253);
-    border-radius: 8px;
+.table-container tbody::-webkit-scrollbar-thumb {
+	background: rgb(13, 110, 253);
+	border-radius: 8px;
 }
 
-.table-container::-webkit-scrollbar-thumb:hover {
-    background: #0b3979;
+.table-container tbody::-webkit-scrollbar-thumb:hover {
+	background: #0b3979;
+}
+
+#scroll-sentinel td {
+    height: 0;
+    padding: 0;
+    border: 0;
+	background-color: #ffffff;
+}
+
+#scroll-sentinel.loading td {
+    height: auto;
+    padding: 0.5rem;
+	background-color: #ffffff;
 }
