@@ -12,6 +12,7 @@ export interface TransactionLoadState {
 	currentPage: number;
 	hasNext: boolean;
 	isLoading: boolean;
+	hasLoadError: boolean
 }
 
 export interface TransactionPageResponse {

@@ -1,5 +1,10 @@
+import { currentHoldingsMap } from "../holding/holdingOperations";
+import { handleFetchPrices } from "../prices/handleFetchPrices";
 import { displayToast } from "../toast";
 import { PortfolioLoadState } from "../types/Holding";
+import { applyDomUpdates, domUpdates } from "../utils/domUpdates";
+import { sumInputs } from "../utils/sumInputs";
+import { updateTableUI } from "../utils/updateTableUI";
 import { appendHoldings } from "./appendHoldings";
 import { handleLoadHoldings } from "./handleLoadHoldings";
 
@@ -7,14 +12,29 @@ const loadHoldingsSpinner = document.querySelector<HTMLElement>("#load-holdings-
 const portfolioLoadState: PortfolioLoadState = { ...window.portfolioLoadState };
 
 const tableBody = document.querySelector<HTMLTableSectionElement>(".table-container tbody");
-const sentinel = document.querySelector("#scroll-sentinel");
+const sentinel = document.querySelector("#scroll-sentinel")!;
+
+const retryButton = document.querySelector<HTMLButtonElement>("#load-holdings")!;
+retryButton.addEventListener("click", () => {
+	portfolioLoadState.hasLoadError = false;
+	void loadNextPage();
+});
+
+portfolioLoadState.currentPage=1
 
 const loadNextPage = async () => {
-	if (portfolioLoadState.isLoading || !portfolioLoadState.hasNext) return;
+	if (
+		portfolioLoadState.isLoading ||
+		!portfolioLoadState.hasNext ||
+		portfolioLoadState.hasLoadError
+	)
+		return;
 
 	portfolioLoadState.isLoading = true;
 	loadHoldingsSpinner.style.setProperty("display", "flex", "important");
-	if (sentinel) sentinel.classList.add("loading");
+
+	sentinel.classList.add("loading");
+	sentinel.classList.remove("error");
 
 	try {
 		const nextPage = portfolioLoadState.currentPage + 1;
@@ -22,13 +42,26 @@ const loadNextPage = async () => {
 		portfolioLoadState.hasNext = !last;
 		portfolioLoadState.holdings.push(...content);
 		portfolioLoadState.currentPage = nextPage;
+		portfolioLoadState.hasLoadError = false;
 		appendHoldings(content);
+		void handleFetchPrices(
+			false,
+			content.map((holding) => holding.symbol),
+		).then(() => {
+			const currentHoldings = [...currentHoldingsMap.values()];
+			const buySum = sumInputs(currentHoldings);
+
+			updateTableUI(currentHoldings, false, buySum);
+			applyDomUpdates(domUpdates);
+		});
 	} catch (error) {
-		displayToast("Something went wrong", [], ["failed to load transactions"]);
+		displayToast("Something went wrong", [], ["Failed to load transactions"]);
+		portfolioLoadState.hasLoadError = true;
+		sentinel.classList.add("error");
 		console.error(error);
 	} finally {
 		portfolioLoadState.isLoading = false;
-		if (sentinel) sentinel.classList.remove("loading");
+		sentinel.classList.remove("loading");
 		loadHoldingsSpinner.style.setProperty("display", "none", "important");
 	}
 };
@@ -45,6 +78,4 @@ const observer = new IntersectionObserver(
 	},
 );
 
-if (tableBody && sentinel) {
-	observer.observe(sentinel);
-}
+if (tableBody) observer.observe(sentinel);

@@ -2,8 +2,6 @@ import { createHolding, currentHoldingsMap } from "../holding/holdingOperations"
 import { HoldingDTO } from "../types/Holding";
 import { createCell } from "../utils/creatCell";
 import { createInput } from "../utils/createInput";
-import { applyDomUpdates, domUpdates } from "../utils/domUpdates";
-import { updateTableUI } from "../utils/updateTableUI";
 
 export const appendHoldings = (holdings: HoldingDTO[]) => {
 	const tbody = document.querySelector<HTMLTableSectionElement>(".table-container tbody");

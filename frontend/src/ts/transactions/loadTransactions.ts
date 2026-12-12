@@ -9,12 +9,24 @@ const transactionLoadState: TransactionLoadState = { ...window.transactionLoadSt
 const tableBody = document.querySelector<HTMLTableSectionElement>(".table-container tbody");
 const sentinel = document.querySelector("#scroll-sentinel")!;
 
+const retryButton = document.querySelector<HTMLButtonElement>("#load-holdings")!;
+retryButton.addEventListener("click", () => {
+	transactionLoadState.hasLoadError = false;
+	void loadNextPage();
+});
+
 const loadNextPage = async () => {
-	if (transactionLoadState.isLoading || !transactionLoadState.hasNext) return;
+	if (
+		transactionLoadState.isLoading ||
+		!transactionLoadState.hasNext ||
+		transactionLoadState.hasLoadError
+	)
+		return;
 
 	transactionLoadState.isLoading = true;
 	loadTransactionsSpinner.style.setProperty("display", "flex", "important");
 	sentinel.classList.add("loading");
+	sentinel.classList.remove("error");
 
 	try {
 		const nextPage = transactionLoadState.currentPage + 1;
@@ -22,9 +34,12 @@ const loadNextPage = async () => {
 		transactionLoadState.hasNext = !last;
 		transactionLoadState.transactions.push(...content);
 		transactionLoadState.currentPage = nextPage;
+		transactionLoadState.hasLoadError = false;
 		appendTransactions(content);
 	} catch (error) {
 		displayToast("Something went wrong", [], ["failed to load transactions"]);
+		transactionLoadState.hasLoadError = true;
+		sentinel.classList.add("error");
 		console.error(error);
 	} finally {
 		transactionLoadState.isLoading = false;
@@ -45,6 +60,4 @@ const observer = new IntersectionObserver(
 	},
 );
 
-if (tableBody && sentinel) {
-	observer.observe(sentinel);
-}
+if (tableBody) observer.observe(sentinel);

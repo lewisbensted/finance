@@ -28,9 +28,12 @@ const checkValidStock = (expectedSymbol: string, stock: unknown): stock is Stock
 	return true;
 };
 
-export const handleFetchPrices = async (throwOnError = false) => {
-	const symbols = [...currentHoldingsMap.keys()];
-	const holdings = [...currentHoldingsMap.values()];
+export const handleFetchPrices = async (throwOnError = false, requestedSymbols?: string[]) => {
+	const symbols = requestedSymbols ?? [...currentHoldingsMap.keys()];
+	const holdings = symbols
+		.map((symbol) => currentHoldingsMap.get(symbol))
+		.filter((holding) => holding !== undefined);
+
 	try {
 		const res = await fetchPrices(symbols);
 		const stockMap = res.successful;

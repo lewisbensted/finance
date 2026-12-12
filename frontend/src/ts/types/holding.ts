@@ -39,4 +39,5 @@ export interface PortfolioLoadState {
 	currentPage: number;
 	hasNext: boolean;
 	isLoading: boolean;
+	hasLoadError: boolean
 }
