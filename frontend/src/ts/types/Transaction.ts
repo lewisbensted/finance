@@ -4,21 +4,19 @@ export interface HistoricalTransaction {
 	shares: number;
 	price: number;
 	transactionType: TransactionType;
-	createdAt: string
+	createdAt: string;
 }
 
 export interface TransactionLoadState {
-	transactions: HistoricalTransaction[];
-	currentPage: number;
-	hasNext: boolean;
+	page: TransactionPageResponse;
 	isLoading: boolean;
-	hasLoadError: boolean
+	hasLoadError: boolean;
 }
 
 export interface TransactionPageResponse {
-	content: HistoricalTransaction[];
-	number: number;
-	last: boolean;
+	transactions: HistoricalTransaction[];
+	nextCursor: number | null;
+	hasNext: boolean;
 }
 
 export interface Transaction {

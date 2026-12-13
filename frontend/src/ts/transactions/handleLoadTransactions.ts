@@ -2,8 +2,10 @@ import { CustomError } from "../types/CustomError";
 import { TransactionPageResponse } from "../types/Transaction";
 import { isErrorDTO } from "../utils/isErrorDTO";
 
-export const handleLoadTransactions = async (page: number) => {
-	const res = await fetch(`/api/transactions?page=${page}`, {
+export const handleLoadTransactions = async (cursorId: number | null) => {
+	const url = cursorId !== null ? `/api/transactions?cursorId=${cursorId}` : "/api/transactions";
+
+	const res = await fetch(url, {
 		headers: {
 			"Content-Type": "application/json",
 		},
@@ -24,12 +26,12 @@ function assertPageResponse(page: unknown): asserts page is TransactionPageRespo
 	if (
 		typeof page !== "object" ||
 		page === null ||
-		!("content" in page) ||
-		typeof page.content !== "object" ||
-		!("number" in page) ||
-		typeof page.number !== "number" ||
-		!("last" in page) ||
-		typeof page.last !== "boolean"
+		!("transactions" in page) ||
+		typeof page.transactions !== "object" ||
+		!("nextCursor" in page) ||
+		typeof page.nextCursor !== "number" ||
+		!("hasNext" in page) ||
+		typeof page.hasNext !== "boolean"
 	) {
 		throw new Error("Invalid response from server");
 	}

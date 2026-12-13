@@ -18,7 +18,7 @@ retryButton.addEventListener("click", () => {
 const loadNextPage = async () => {
 	if (
 		transactionLoadState.isLoading ||
-		!transactionLoadState.hasNext ||
+		!transactionLoadState.page.hasNext ||
 		transactionLoadState.hasLoadError
 	)
 		return;
@@ -29,15 +29,15 @@ const loadNextPage = async () => {
 	sentinel.classList.remove("error");
 
 	try {
-		const nextPage = transactionLoadState.currentPage + 1;
-		const { content, last } = await handleLoadTransactions(nextPage);
-		transactionLoadState.hasNext = !last;
-		transactionLoadState.transactions.push(...content);
-		transactionLoadState.currentPage = nextPage;
+		const cursorId = transactionLoadState.page.nextCursor;
+		const { transactions, hasNext, nextCursor } = await handleLoadTransactions(cursorId);
+		transactionLoadState.page.hasNext = hasNext;
+		transactionLoadState.page.transactions.push(...transactions);
+		transactionLoadState.page.nextCursor = nextCursor;
 		transactionLoadState.hasLoadError = false;
-		appendTransactions(content);
+		appendTransactions(transactions);
 	} catch (error) {
-		displayToast("Something went wrong", [], ["failed to load transactions"]);
+		displayToast("Something went wrong", [], ["Failed to load transactions"]);
 		transactionLoadState.hasLoadError = true;
 		sentinel.classList.add("error");
 		console.error(error);

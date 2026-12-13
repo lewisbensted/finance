@@ -2,7 +2,11 @@ import { Stock } from "../types/Stock.js";
 
 import { fetchPrices } from "./fetchPrices.js";
 
-import { currentHoldingsMap, updateHolding } from "../holding/holdingOperations.js";
+import {
+	currentHoldingsMap,
+	pendingPriceSymbols,
+	updateHolding,
+} from "../holding/holdingOperations.js";
 
 const checkValidStock = (expectedSymbol: string, stock: unknown): stock is Stock => {
 	if (
@@ -29,7 +33,14 @@ const checkValidStock = (expectedSymbol: string, stock: unknown): stock is Stock
 };
 
 export const handleFetchPrices = async (throwOnError = false, requestedSymbols?: string[]) => {
-	const symbols = requestedSymbols ?? [...currentHoldingsMap.keys()];
+	const symbols = (requestedSymbols ?? [...currentHoldingsMap.keys()]).filter(
+		(symbol) => !pendingPriceSymbols.has(symbol),
+	);
+
+	if (!symbols.length) return { stockMap: new Map<string, Stock>(), failed: {} };
+
+	symbols.forEach((symbol) => pendingPriceSymbols.add(symbol));
+
 	const holdings = symbols
 		.map((symbol) => currentHoldingsMap.get(symbol))
 		.filter((holding) => holding !== undefined);
@@ -61,5 +72,7 @@ export const handleFetchPrices = async (throwOnError = false, requestedSymbols?:
 			stockMap: new Map<string, Stock>(),
 			failed: {},
 		};
+	} finally {
+		symbols.forEach((symbol) => pendingPriceSymbols.delete(symbol));
 	}
 };

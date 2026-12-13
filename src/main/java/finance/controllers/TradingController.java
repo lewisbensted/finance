@@ -107,20 +107,14 @@ public class TradingController {
         }
 
         @GetMapping(value = "/api/transactions")
-        ResponseEntity<PageResponse<TransactionDTO>> fetchTransactions(HttpSession session,
-                        @PageableDefault(size = 5) Pageable pageable,
-                        @RequestParam(defaultValue = "DESC") Sort.Direction direction) {
+        ResponseEntity<TransactionPageDTO> fetchTransactions(HttpSession session,
+                        @RequestParam(required = false) Long cursorId) {
+
                 SessionUser sessionUser = authenticateUser(session);
                 checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
-                Pageable safePageable = PageRequest.of(
-                                pageable.getPageNumber(),
-                                pageable.getPageSize(),
-                                Sort.by(Sort.Direction.DESC, "createdAt"));
-
-                Page<TransactionDTO> transactions = transactionService.fetchTransactions(sessionUser.id(),
-                                safePageable);
-                return ResponseEntity.ok().body(PageResponse.from(transactions));
+                TransactionPageDTO page = transactionService.fetchTransactions(sessionUser.id(), 5, cursorId);
+                return ResponseEntity.ok().body(page);
         }
 
         @GetMapping("/transactions")
@@ -133,10 +127,11 @@ public class TradingController {
                         return "redirect:/search";
                 }
 
-                Page<TransactionDTO> transactions = transactionService.fetchTransactions(sessionUser.id(),
-                                PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt")));
+                TransactionPageDTO page = transactionService.fetchTransactions(sessionUser.id(), 10, null);
 
-                model.addAttribute("transactions", transactions);
+                model.addAttribute("transactions", page.transactions());
+                model.addAttribute("hasNext", page.hasNext());
+                model.addAttribute("nextCursor", page.nextCursor());
                 return "transactions";
         }
 }

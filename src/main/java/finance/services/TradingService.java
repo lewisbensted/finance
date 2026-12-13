@@ -7,9 +7,10 @@ import finance.entities.TransactionType;
 import finance.entities.User;
 import finance.exceptions.InsufficientFundsException;
 import finance.exceptions.InsufficientSharesException;
-import finance.repositories.TradingRepository;
+import finance.repositories.TransactionRepository;
 import finance.repositories.UserRepository;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -26,10 +27,10 @@ import static finance.entities.TransactionType.SELL;
 @Service
 public class TradingService {
     private final UserRepository userRepository;
-    private final TradingRepository transactionRepository;
+    private final TransactionRepository transactionRepository;
     private final StockService stockService;
 
-    public TradingService(UserRepository userRepository, TradingRepository transactionRepository,
+    public TradingService(UserRepository userRepository, TransactionRepository transactionRepository,
             StockService stockService) {
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
@@ -159,10 +160,32 @@ public class TradingService {
         return new TransactionExecutionResult(results, user.getBalance());
     }
 
-    public Page<TransactionDTO> fetchTransactions(Long userId, Pageable pageable) {
+    public TransactionPageDTO fetchTransactions(Long userId, Integer limit, Long cursorId) {
+        if (limit == null || limit < 1 || limit > 100) {
+            throw new IllegalArgumentException("Invalid page size");
+        }
         userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        Page<Transaction> transactions = transactionRepository.findByUserId(userId, pageable);
-        return transactions.map(Transaction::toDTO);
+        Pageable pageable = PageRequest.of(0, limit + 1);
+
+        List<Transaction> results = cursorId == null
+                ? transactionRepository
+                        .findByUser_IdOrderByIdDesc(userId, pageable)
+                : transactionRepository
+                        .findByUser_IdAndIdLessThanOrderByIdDesc(
+                                userId, cursorId, pageable);
+
+        boolean hasNext = results.size() > limit;
+
+        List<TransactionDTO> transactions = results.stream()
+                .limit(limit)
+                .map(Transaction::toDTO)
+                .toList();
+
+        Long nextCursor = hasNext
+                ? results.get(limit - 1).getId()
+                : null;
+
+        return new TransactionPageDTO(transactions, nextCursor, hasNext);
     }
 }

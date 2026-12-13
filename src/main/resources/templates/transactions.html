@@ -9,14 +9,17 @@
 
     <script th:inline="javascript">
       window.transactionLoadState = {
-        transactions: /*[[${transactions.content}]]*/ [],
-        currentPage: /*[[${transactions.number}]]*/ 0,
-        hasNext: /*[[${!transactions.last}]]*/ false,
+        page: {
+          transactions: /*[[${transactions}]]*/ [],
+          nextCursor: /*[[${nextCursor}]]*/ null,
+          hasNext: /*[[${hasNext}]]*/ false,
+        },
         isLoading: false,
+        hasLoadError: false,
       };
     </script>
 
-    <th:block th:if="${transactions.hasContent()}">
+    <th:block th:if="${!transactions.isEmpty()}">
       <!-- Development -->
       <th:block th:if="${@environment.acceptsProfiles('dev')}">
         <script
@@ -36,7 +39,7 @@
     <main layout:fragment="content">
       <h1>Transactions</h1>
 
-      <th:block th:if="${transactions.hasContent()}">
+      <th:block th:if="${!transactions.isEmpty()}">
         <div class="table-container mb-3">
           <table>
             <thead>
@@ -53,7 +56,7 @@
             <tbody>
               <tr
                 class="transaction"
-                th:each="transaction : ${transactions.content}"
+                th:each="transaction : ${transactions}"
               >
                 <td th:text="${transaction.companyName}"></td>
 
@@ -101,7 +104,7 @@
         </div>
       </th:block>
 
-      <span th:unless="${transactions.hasContent()}">
+      <span th:if="${transactions.isEmpty()}">
         No transactions to display!
       </span>
     </main>

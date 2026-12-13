@@ -6,7 +6,7 @@ import finance.entities.Transaction;
 import finance.entities.User;
 import finance.exceptions.InsufficientFundsException;
 import finance.exceptions.InsufficientSharesException;
-import finance.repositories.TradingRepository;
+import finance.repositories.TransactionRepository;
 import finance.repositories.UserRepository;
 import finance.services.StockService;
 import finance.services.TradingService;
@@ -38,7 +38,7 @@ import static org.mockito.Mockito.*;
 public class TradingServiceTests {
 
     private UserRepository mockUserRepo;
-    private TradingRepository mockTransactionRepo;
+    private TransactionRepository mockTransactionRepo;
     private StockService mockStockService;
     private TradingService transactionService;
     private User testUser;
@@ -46,7 +46,7 @@ public class TradingServiceTests {
     @BeforeEach
     void setUp() {
         mockUserRepo = mock(UserRepository.class);
-        mockTransactionRepo = mock(TradingRepository.class);
+        mockTransactionRepo = mock(TransactionRepository.class);
         mockStockService = mock(StockService.class);
         transactionService = new TradingService(mockUserRepo, mockTransactionRepo, mockStockService);
 

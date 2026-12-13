@@ -82,4 +82,8 @@ public class Transaction {
                 this.createdAt
         );
     }
+
+    public Long getId() {
+        return this.id;
+    }
 }

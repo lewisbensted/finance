@@ -45,7 +45,7 @@ public class HoldingController {
                  Sort.by(Sort.Direction.ASC, "id.symbol"));
 
          Page<HoldingDTO> holdings = holdingService.fetchHoldings(sessionUser.id(), safePageable);
-         return ResponseEntity.ok().body(PageResponse.from(holdings));
+         return ResponseEntity.ok().body(null);
      }
 
     @GetMapping(value = "/api/holding")
