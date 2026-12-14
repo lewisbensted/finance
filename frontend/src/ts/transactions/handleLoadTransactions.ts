@@ -27,9 +27,9 @@ function assertPageResponse(page: unknown): asserts page is TransactionPageRespo
 		typeof page !== "object" ||
 		page === null ||
 		!("transactions" in page) ||
-		typeof page.transactions !== "object" ||
+		!Array.isArray(page.transactions) ||
 		!("nextCursor" in page) ||
-		typeof page.nextCursor !== "number" ||
+		(page.nextCursor !== null && typeof page.nextCursor !== "number") ||
 		!("hasNext" in page) ||
 		typeof page.hasNext !== "boolean"
 	) {

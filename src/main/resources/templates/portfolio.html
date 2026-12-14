@@ -9,10 +9,13 @@
 
     <script th:inline="javascript">
       window.portfolioLoadState = {
-        holdings: /*[[${holdings.content}]]*/ [],
-        currentPage: /*[[${holdings.number}]]*/ 0,
-        hasNext: /*[[${!holdings.last}]]*/ false,
+        page: {
+          holdings: /*[[${holdings}]]*/ [],
+          nextCursor: /*[[${nextCursor}]]*/ null,
+          hasNext: /*[[${hasNext}]]*/ false,
+        },
         isLoading: false,
+        hasLoadError: false,
       };
     </script>
 
@@ -39,7 +42,7 @@
     <main layout:fragment="content">
       <h1>Portfolio</h1>
 
-      <th:block th:if="${holdings.hasContent()}">
+      <th:block th:if="${!holdings.isEmpty()}">
         <div class="table-container">
           <table>
             <thead>
@@ -57,7 +60,7 @@
             <tbody>
               <tr
                 class="holding"
-                th:each="holding : ${holdings.content}"
+                th:each="holding : ${holdings}"
                 th:data-symbol="${holding.symbol}"
                 th:data-company-name="${holding.companyName}"
                 th:data-shares="${holding.shares}"
@@ -215,7 +218,7 @@
         </div>
       </th:block>
 
-      <span th:unless="${holdings.hasContent()}">
+      <span th:if="${holdings.isEmpty()}">
         No holdings to display!
       </span>
     </main>

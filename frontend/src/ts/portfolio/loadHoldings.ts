@@ -20,12 +20,10 @@ retryButton.addEventListener("click", () => {
 	void loadNextPage();
 });
 
-portfolioLoadState.currentPage=1
-
 const loadNextPage = async () => {
 	if (
 		portfolioLoadState.isLoading ||
-		!portfolioLoadState.hasNext ||
+		!portfolioLoadState.page.hasNext ||
 		portfolioLoadState.hasLoadError
 	)
 		return;
@@ -37,16 +35,16 @@ const loadNextPage = async () => {
 	sentinel.classList.remove("error");
 
 	try {
-		const nextPage = portfolioLoadState.currentPage + 1;
-		const { content, last } = await handleLoadHoldings(nextPage);
-		portfolioLoadState.hasNext = !last;
-		portfolioLoadState.holdings.push(...content);
-		portfolioLoadState.currentPage = nextPage;
+		const cursorId = portfolioLoadState.page.nextCursor;
+		const { holdings, hasNext, nextCursor } = await handleLoadHoldings(cursorId);
+		portfolioLoadState.page.hasNext = hasNext;
+		portfolioLoadState.page.holdings.push(...holdings);
+		portfolioLoadState.page.nextCursor = nextCursor;
 		portfolioLoadState.hasLoadError = false;
-		appendHoldings(content);
+		appendHoldings(holdings);
 		void handleFetchPrices(
 			false,
-			content.map((holding) => holding.symbol),
+			holdings.map((holding) => holding.symbol),
 		).then(() => {
 			const currentHoldings = [...currentHoldingsMap.values()];
 			const buySum = sumInputs(currentHoldings);

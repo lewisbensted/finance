@@ -29,15 +29,14 @@ export interface HoldingDTO {
 }
 
 export interface HoldingPageResponse {
-	content: HoldingDTO[];
-	number: number;
-	last: boolean;
+	holdings: HoldingDTO[];
+	hasNext: boolean;
+	nextCursor: string | null;
+	
 }
 
 export interface PortfolioLoadState {
-	holdings: HoldingDTO[];
-	currentPage: number;
-	hasNext: boolean;
+	page: HoldingPageResponse;
 	isLoading: boolean;
-	hasLoadError: boolean
+	hasLoadError: boolean;
 }
