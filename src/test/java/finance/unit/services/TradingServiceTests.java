@@ -19,10 +19,10 @@ import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 
 import static finance.dtos.ErrorCode.*;
 import static finance.entities.TransactionType.BUY;
@@ -65,7 +65,8 @@ public class TradingServiceTests {
         void testSuccessNewHolding() {
             transactionService.buy(testUser, MICROSOFT_STOCK, 5L);
 
-            BigDecimal expected = BigDecimal.valueOf(100).subtract(MICROSOFT_STOCK.latestPrice().multiply(BigDecimal.valueOf(5)));
+            BigDecimal expected = BigDecimal.valueOf(100)
+                    .subtract(MICROSOFT_STOCK.latestPrice().multiply(BigDecimal.valueOf(5)));
             assertEquals(2, testUser.getHoldings().size());
             Holding holding = testUser.getHoldings().get(0);
             assertEquals("AAPL", holding.getSymbol());
@@ -80,7 +81,8 @@ public class TradingServiceTests {
         void testSuccessExistingHolding() {
             transactionService.buy(testUser, APPLE_STOCK, 3L);
 
-            BigDecimal expected = BigDecimal.valueOf(100).subtract(APPLE_STOCK.latestPrice().multiply(BigDecimal.valueOf(3)));
+            BigDecimal expected = BigDecimal.valueOf(100)
+                    .subtract(APPLE_STOCK.latestPrice().multiply(BigDecimal.valueOf(3)));
             Holding holding = testUser.getHoldings().get(0);
             assertEquals("AAPL", holding.getSymbol());
             assertEquals(8L, holding.getShares());
@@ -92,7 +94,8 @@ public class TradingServiceTests {
 
         @Test
         void testInvalidQuantity() {
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> transactionService.buy(testUser, APPLE_STOCK, -5L));
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> transactionService.buy(testUser, APPLE_STOCK, -5L));
             assertEquals("Transaction must be a positive number of shares", exception.getMessage());
             assertEquals(BigDecimal.valueOf(100), testUser.getBalance());
             verify(mockTransactionRepo, never()).save(any());
@@ -101,7 +104,8 @@ public class TradingServiceTests {
 
         @Test
         void testInsufficientFunds() {
-            InsufficientFundsException exception = assertThrows(InsufficientFundsException.class, () -> transactionService.buy(testUser, APPLE_STOCK, 100L));
+            InsufficientFundsException exception = assertThrows(InsufficientFundsException.class,
+                    () -> transactionService.buy(testUser, APPLE_STOCK, 100L));
             assertEquals("Insufficient funds", exception.getMessage());
             assertEquals(BigDecimal.valueOf(100), testUser.getBalance());
             verify(mockTransactionRepo, never()).save(any());
@@ -110,7 +114,8 @@ public class TradingServiceTests {
 
         @Test
         void testNullStock() {
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> transactionService.buy(testUser, null, 5L));
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> transactionService.buy(testUser, null, 5L));
             assertEquals("Stock cannot be null", exception.getMessage());
             assertEquals(BigDecimal.valueOf(100), testUser.getBalance());
             verify(mockTransactionRepo, never()).save(any());
@@ -123,7 +128,8 @@ public class TradingServiceTests {
         @Test
         void testSellSome() {
             transactionService.sell(testUser, APPLE_STOCK, 2L);
-            BigDecimal expected = BigDecimal.valueOf(100).add(APPLE_STOCK.latestPrice().multiply(BigDecimal.valueOf(2)));
+            BigDecimal expected = BigDecimal.valueOf(100)
+                    .add(APPLE_STOCK.latestPrice().multiply(BigDecimal.valueOf(2)));
             assertEquals(expected, testUser.getBalance());
             assertEquals(1, testUser.getHoldings().size());
             assertEquals("AAPL", testUser.getHoldings().get(0).getSymbol());
@@ -135,7 +141,8 @@ public class TradingServiceTests {
         @Test
         void testSellAll() {
             transactionService.sell(testUser, APPLE_STOCK, 5L);
-            BigDecimal expected = BigDecimal.valueOf(100).add(APPLE_STOCK.latestPrice().multiply(BigDecimal.valueOf(5)));
+            BigDecimal expected = BigDecimal.valueOf(100)
+                    .add(APPLE_STOCK.latestPrice().multiply(BigDecimal.valueOf(5)));
             assertEquals(expected, testUser.getBalance());
             assertTrue(testUser.getHoldings().isEmpty());
             verify(mockUserRepo).save(any());
@@ -144,16 +151,17 @@ public class TradingServiceTests {
 
         @Test
         void testInvalidQuantity() {
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> transactionService.sell(testUser, APPLE_STOCK, -5L));
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> transactionService.sell(testUser, APPLE_STOCK, -5L));
             assertEquals("Transaction must be a positive number of shares", exception.getMessage());
             assertEquals(BigDecimal.valueOf(100), testUser.getBalance());
             verify(mockTransactionRepo, never()).save(any());
         }
 
-
         @Test
         void testInvalidHolding() {
-            InsufficientSharesException exception = assertThrows(InsufficientSharesException.class, () -> transactionService.sell(testUser, MICROSOFT_STOCK, 5L));
+            InsufficientSharesException exception = assertThrows(InsufficientSharesException.class,
+                    () -> transactionService.sell(testUser, MICROSOFT_STOCK, 5L));
             assertEquals("Holding does not exist", exception.getMessage());
             assertEquals(BigDecimal.valueOf(100), testUser.getBalance());
             verify(mockTransactionRepo, never()).save(any());
@@ -161,7 +169,8 @@ public class TradingServiceTests {
 
         @Test
         void testInsufficientShares() {
-            InsufficientSharesException exception = assertThrows(InsufficientSharesException.class, () -> transactionService.sell(testUser, APPLE_STOCK, 100L));
+            InsufficientSharesException exception = assertThrows(InsufficientSharesException.class,
+                    () -> transactionService.sell(testUser, APPLE_STOCK, 100L));
             assertEquals("Insufficient shares", exception.getMessage());
             assertEquals(BigDecimal.valueOf(100), testUser.getBalance());
             verify(mockTransactionRepo, never()).save(any());
@@ -169,7 +178,8 @@ public class TradingServiceTests {
 
         @Test
         void testNullStock() {
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> transactionService.sell(testUser, null, 5L));
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> transactionService.sell(testUser, null, 5L));
             assertEquals("Stock cannot be null", exception.getMessage());
             assertEquals(BigDecimal.valueOf(100), testUser.getBalance());
             verify(mockTransactionRepo, never()).save(any());
@@ -181,7 +191,8 @@ public class TradingServiceTests {
         @Test
         void testUserNotFound() {
             when(mockUserRepo.findById(any())).thenReturn(Optional.empty());
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> transactionService.executeTransactions(1L, BUY, List.of()));
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> transactionService.executeTransactions(1L, BUY, List.of()));
             assertEquals("User not found", exception.getMessage());
             verifyNoInteractions(mockStockService);
         }
@@ -202,11 +213,14 @@ public class TradingServiceTests {
         class testBuy {
             @Test
             void testSuccessPartial() {
-                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L), bananaTransactionRequest(5L), microsoftTransactionRequest(-5L), new TransactionRequestDTO("GOOG", 10L));
+                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L),
+                        bananaTransactionRequest(5L), microsoftTransactionRequest(-5L),
+                        new TransactionRequestDTO("GOOG", 10L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
 
-                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, BUY, transactionRequests);
+                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, BUY,
+                        transactionRequests);
                 List<TransactionResultDTO> transactions = transactionResult.transactions();
 
                 assertEquals(4, transactions.size());
@@ -226,24 +240,30 @@ public class TradingServiceTests {
                 assertEquals(BigDecimal.valueOf(80), transactionResult.balance());
                 List<Holding> holdings = testUser.getHoldings();
                 assertEquals(1, holdings.size());
-                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst().orElse(null);
+                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst()
+                        .orElse(null);
                 assertNotNull(appleHolding);
                 assertEquals(9L, appleHolding.getShares());
-                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst().orElse(null);
+                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst()
+                        .orElse(null);
                 assertNull(microsoftHolding);
-                Holding bananaHolding = holdings.stream().filter(h -> h.getSymbol().equals("BANANA")).findFirst().orElse(null);
+                Holding bananaHolding = holdings.stream().filter(h -> h.getSymbol().equals("BANANA")).findFirst()
+                        .orElse(null);
                 assertNull(bananaHolding);
-                Holding googleHolding = holdings.stream().filter(h -> h.getSymbol().equals("GOOG")).findFirst().orElse(null);
+                Holding googleHolding = holdings.stream().filter(h -> h.getSymbol().equals("GOOG")).findFirst()
+                        .orElse(null);
                 assertNull(googleHolding);
             }
 
             @Test
             void testSuccessAll() {
-                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L), microsoftTransactionRequest(5L));
+                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L),
+                        microsoftTransactionRequest(5L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
 
-                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, BUY, transactionRequests);
+                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, BUY,
+                        transactionRequests);
                 List<TransactionResultDTO> transactions = transactionResult.transactions();
 
                 assertEquals(2, transactions.size());
@@ -256,20 +276,24 @@ public class TradingServiceTests {
                 assertEquals(BigDecimal.valueOf(30), transactionResult.balance());
                 List<Holding> holdings = testUser.getHoldings();
                 assertEquals(2, holdings.size());
-                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst().orElse(null);
+                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst()
+                        .orElse(null);
                 assertNotNull(appleHolding);
                 assertEquals(9L, appleHolding.getShares());
-                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst().orElse(null);
+                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst()
+                        .orElse(null);
                 assertNotNull(microsoftHolding);
                 assertEquals(5L, microsoftHolding.getShares());
             }
 
             @Test
             void testInsufficientFunds() {
-                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L), microsoftTransactionRequest(50L));
+                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L),
+                        microsoftTransactionRequest(50L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
-                InsufficientFundsException exception = assertThrows(InsufficientFundsException.class, () -> transactionService.executeTransactions(1L, BUY, transactionRequests));
+                InsufficientFundsException exception = assertThrows(InsufficientFundsException.class,
+                        () -> transactionService.executeTransactions(1L, BUY, transactionRequests));
                 assertEquals("Insufficient funds for all transactions", exception.getMessage());
                 verifyNoInteractions(mockTransactionRepo);
                 verify(mockUserRepo, never()).save(any());
@@ -280,11 +304,13 @@ public class TradingServiceTests {
 
             @Test
             void testCumulative() {
-                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L), microsoftTransactionRequest(5L), appleTransactionRequest(4L));
+                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L),
+                        microsoftTransactionRequest(5L), appleTransactionRequest(4L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
 
-                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, BUY, transactionRequests);
+                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, BUY,
+                        transactionRequests);
                 List<TransactionResultDTO> transactions = transactionResult.transactions();
                 assertEquals(3, transactions.size());
                 assertEquals(transactions.get(0).transaction(), appleTransactionRequest(4L));
@@ -296,10 +322,12 @@ public class TradingServiceTests {
                 assertEquals(BigDecimal.valueOf(10), testUser.getBalance());
                 assertEquals(BigDecimal.valueOf(10), transactionResult.balance());
                 List<Holding> holdings = testUser.getHoldings();
-                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst().orElse(null);
+                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst()
+                        .orElse(null);
                 assertNotNull(appleHolding);
                 assertEquals(13L, appleHolding.getShares());
-                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst().orElse(null);
+                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst()
+                        .orElse(null);
                 assertNotNull(microsoftHolding);
                 assertEquals(5L, microsoftHolding.getShares());
             }
@@ -316,11 +344,11 @@ public class TradingServiceTests {
             @Test
             void testSuccessAll() {
                 List<TransactionRequestDTO> transactionRequests = List.of(
-                        appleTransactionRequest(4L), microsoftTransactionRequest(5L)
-                );
+                        appleTransactionRequest(4L), microsoftTransactionRequest(5L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
-                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL, transactionRequests);
+                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL,
+                        transactionRequests);
                 List<TransactionResultDTO> transactions = transactionResult.transactions();
                 assertEquals(2, transactions.size());
                 assertEquals(transactions.get(0).transaction(), appleTransactionRequest(4L));
@@ -331,20 +359,24 @@ public class TradingServiceTests {
                 assertEquals(BigDecimal.valueOf(170), testUser.getBalance());
                 assertEquals(BigDecimal.valueOf(170), transactionResult.balance());
                 List<Holding> holdings = testUser.getHoldings();
-                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst().orElse(null);
+                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst()
+                        .orElse(null);
                 assertNotNull(appleHolding);
                 assertEquals(1L, appleHolding.getShares());
-                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst().orElse(null);
+                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst()
+                        .orElse(null);
                 assertNotNull(microsoftHolding);
                 assertEquals(5L, microsoftHolding.getShares());
             }
 
             @Test
             void testSuccessPartial() {
-                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L), bananaTransactionRequest(5L), microsoftTransactionRequest(-5L));
+                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L),
+                        bananaTransactionRequest(5L), microsoftTransactionRequest(-5L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
-                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL, transactionRequests);
+                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL,
+                        transactionRequests);
                 List<TransactionResultDTO> transactions = transactionResult.transactions();
                 assertEquals(3, transactions.size());
                 assertEquals(transactions.get(0).transaction(), appleTransactionRequest(4L));
@@ -360,22 +392,27 @@ public class TradingServiceTests {
                 assertEquals(BigDecimal.valueOf(120), transactionResult.balance());
                 List<Holding> holdings = testUser.getHoldings();
                 assertEquals(2, holdings.size());
-                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst().orElse(null);
+                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst()
+                        .orElse(null);
                 assertNotNull(appleHolding);
                 assertEquals(1L, appleHolding.getShares());
-                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst().orElse(null);
+                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst()
+                        .orElse(null);
                 assertNotNull(microsoftHolding);
                 assertEquals(10L, microsoftHolding.getShares());
-                Holding bananaHolding = holdings.stream().filter(h -> h.getSymbol().equals("BANANA")).findFirst().orElse(null);
+                Holding bananaHolding = holdings.stream().filter(h -> h.getSymbol().equals("BANANA")).findFirst()
+                        .orElse(null);
                 assertNull(bananaHolding);
             }
 
             @Test
             void testCumulative() {
-                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L), microsoftTransactionRequest(5L), microsoftTransactionRequest(5L));
+                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L),
+                        microsoftTransactionRequest(5L), microsoftTransactionRequest(5L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
-                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL, transactionRequests);
+                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL,
+                        transactionRequests);
                 List<TransactionResultDTO> transactions = transactionResult.transactions();
                 assertEquals(3, transactions.size());
                 assertEquals(transactions.get(0).transaction(), appleTransactionRequest(4L));
@@ -387,20 +424,24 @@ public class TradingServiceTests {
                 assertEquals(BigDecimal.valueOf(220), testUser.getBalance());
                 assertEquals(BigDecimal.valueOf(220), transactionResult.balance());
                 List<Holding> holdings = testUser.getHoldings();
-                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst().orElse(null);
+                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst()
+                        .orElse(null);
                 assertNotNull(appleHolding);
                 assertEquals(1L, appleHolding.getShares());
-                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst().orElse(null);
+                Holding microsoftHolding = holdings.stream().filter(h -> h.getSymbol().equals("MSFT")).findFirst()
+                        .orElse(null);
                 assertNull(microsoftHolding);
             }
 
             @Test
             void testCumulativeInsufficientShares() {
-                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L), appleTransactionRequest(4L), appleTransactionRequest(4L));
+                List<TransactionRequestDTO> transactionRequests = List.of(appleTransactionRequest(4L),
+                        appleTransactionRequest(4L), appleTransactionRequest(4L));
 
                 when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
 
-                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL, transactionRequests);
+                TransactionExecutionResult transactionResult = transactionService.executeTransactions(1L, SELL,
+                        transactionRequests);
                 List<TransactionResultDTO> transactions = transactionResult.transactions();
                 assertEquals(3, transactions.size());
                 assertEquals(transactions.get(0).transaction(), appleTransactionRequest(4L));
@@ -415,7 +456,8 @@ public class TradingServiceTests {
                 assertEquals(BigDecimal.valueOf(120), transactionResult.balance());
 
                 List<Holding> holdings = testUser.getHoldings();
-                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst().orElse(null);
+                Holding appleHolding = holdings.stream().filter(h -> h.getSymbol().equals("AAPL")).findFirst()
+                        .orElse(null);
                 assertNotNull(appleHolding);
                 assertEquals(1L, appleHolding.getShares());
             }
@@ -427,18 +469,22 @@ public class TradingServiceTests {
         @Test
         void testUserNotFound() {
             when(mockUserRepo.findById(any())).thenReturn(Optional.empty());
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> transactionService.fetchTransactions(1L, PageRequest.of(0, 10)));
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> transactionService.fetchTransactions(1L, PageRequest.of(0, 10)));
             assertEquals("User not found", exception.getMessage());
             verifyNoInteractions(mockTransactionRepo);
         }
 
         @Test
         void testSuccess() {
-            Transaction appleTransaction = new Transaction(testUser, "AAPL", "Apple", 5L, BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 0));
-            Transaction microsoftTransaction = new Transaction(testUser, "MSFT", "Microsoft", 5L, BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 1));
+            Transaction appleTransaction = new Transaction(testUser, "AAPL", "Apple", 5L, BigDecimal.valueOf(20), BUY,
+                    LocalDateTime.of(2024, 1, 1, 12, 0).toInstant(ZoneOffset.UTC));
+            Transaction microsoftTransaction = new Transaction(testUser, "MSFT", "Microsoft", 5L,
+                    BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 1).toInstant(ZoneOffset.UTC));
 
             when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
-            when(mockTransactionRepo.findByUserId(any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(appleTransaction, microsoftTransaction)));
+            when(mockTransactionRepo.findByUserId(any(), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(appleTransaction, microsoftTransaction)));
             List<TransactionDTO> result = transactionService.fetchTransactions(1L, PageRequest.of(0, 10)).getContent();
 
             assertEquals(2, result.size());

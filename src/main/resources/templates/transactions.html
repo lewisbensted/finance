@@ -72,7 +72,7 @@
                 <td class="type" th:text="${transaction.transactionType}"></td>
                 <td
                   class="type"
-                  th:text="${#temporals.format(transaction.createdAt, 'HH:mm:ss dd/MM/yyyy')}"
+                  th:text="${transaction.createdAt}"
                 ></td>
               </tr>
               <tr id="scroll-sentinel">

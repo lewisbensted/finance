@@ -23,7 +23,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import static finance.dtos.ErrorCode.*;
@@ -260,9 +262,11 @@ public class TradingControllerTests {
                 @Test
                 void test200Success() throws Exception {
                         TransactionDTO appleTransaction = new TransactionDTO("AAPL", "Apple", 5L,
-                                        BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 0));
+                                        BigDecimal.valueOf(20), BUY,
+                                        LocalDateTime.of(2024, 1, 1, 12, 0).toInstant(ZoneOffset.UTC));
                         TransactionDTO microsoftTransaction = new TransactionDTO("MSFT", "Microsoft", 5L,
-                                        BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 1));
+                                        BigDecimal.valueOf(20), BUY,
+                                        LocalDateTime.of(2024, 1, 1, 12, 1).toInstant(ZoneOffset.UTC));
                         when(transactionService.fetchTransactions(any(), any()))
                                         .thenReturn(new PageImpl<>(List.of(appleTransaction, microsoftTransaction)));
                         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
