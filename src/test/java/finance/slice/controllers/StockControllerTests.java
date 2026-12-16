@@ -16,7 +16,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Map;
 
-
 import static finance.fixtures.StockFixtures.*;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.ArgumentMatchers.any;
@@ -62,8 +61,7 @@ public class StockControllerTests {
                         "MSFT", MICROSOFT_STOCK_RESULT,
                         "ORCL", ORACLE_STOCK_RESULT,
                         "BANANA", BANANA_STOCK_RESULT,
-                        "GOOG", ERROR_STOCK_RESULT
-                        ));
+                        "GOOG", ERROR_STOCK_RESULT));
 
         mockMvc.perform(get("/api/prices").param("symbolsStr", "AAPL,ORCL,MSFT,BANANA,GOOG")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -88,8 +86,7 @@ public class StockControllerTests {
         when(stockService.fetchPrices(any()))
                 .thenReturn(Map.of(
                         "BANANA", BANANA_STOCK_RESULT,
-                        "GOOG", ERROR_STOCK_RESULT
-                ));
+                        "GOOG", ERROR_STOCK_RESULT));
 
         mockMvc.perform(get("/api/prices").param("symbolsStr", "BANANA,GOOG")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -115,8 +112,7 @@ public class StockControllerTests {
                 .thenReturn(Map.of(
                         "AAPL", APPLE_STOCK_RESULT,
                         "MSFT", MICROSOFT_STOCK_RESULT,
-                        "ORCL", ORACLE_STOCK_RESULT
-                ));
+                        "ORCL", ORACLE_STOCK_RESULT));
 
         mockMvc.perform(get("/api/prices").param("symbolsStr", "AAPL,ORCL,MSFT")
                         .contentType(MediaType.APPLICATION_JSON))

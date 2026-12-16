@@ -13,10 +13,6 @@ import finance.services.TradingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -33,7 +29,12 @@ import static finance.fixtures.StockFixtures.*;
 import static finance.fixtures.TradingFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 
 public class TradingServiceTests {
 
@@ -470,26 +471,52 @@ public class TradingServiceTests {
         void testUserNotFound() {
             when(mockUserRepo.findById(any())).thenReturn(Optional.empty());
             IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                    () -> transactionService.fetchTransactions(1L, PageRequest.of(0, 10)));
+                    () -> transactionService.fetchTransactions(1L, 2, null));
             assertEquals("User not found", exception.getMessage());
             verifyNoInteractions(mockTransactionRepo);
         }
 
         @Test
-        void testSuccess() {
+        void testSuccess_NoCursorIdProvided() {
             Transaction appleTransaction = new Transaction(testUser, "AAPL", "Apple", 5L, BigDecimal.valueOf(20), BUY,
                     LocalDateTime.of(2024, 1, 1, 12, 0).toInstant(ZoneOffset.UTC));
             Transaction microsoftTransaction = new Transaction(testUser, "MSFT", "Microsoft", 5L,
                     BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 1).toInstant(ZoneOffset.UTC));
 
             when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
-            when(mockTransactionRepo.findByUserId(any(), any(Pageable.class)))
-                    .thenReturn(new PageImpl<>(List.of(appleTransaction, microsoftTransaction)));
-            List<TransactionDTO> result = transactionService.fetchTransactions(1L, PageRequest.of(0, 10)).getContent();
+            when(mockTransactionRepo.findByUser_IdOrderByIdDesc(any(), any()))
+                    .thenReturn(List.of(appleTransaction, microsoftTransaction));
+            TransactionPageDTO result = transactionService.fetchTransactions(1L, 2, null);
 
-            assertEquals(2, result.size());
-            assertEquals("AAPL", result.get(0).symbol());
-            assertEquals("MSFT", result.get(1).symbol());
+            assertEquals(2, result.transactions().size());
+            assertEquals("AAPL", result.transactions().get(0).symbol());
+            assertEquals("MSFT", result.transactions().get(1).symbol());
+            assertEquals(false, result.hasNext());
+            assertEquals(null, result.nextCursor());
+        }
+
+        @Test
+        void testSuccess_CursorIdProvided() {
+            Transaction appleTransaction = new Transaction(testUser, "AAPL", "Apple", 5L, BigDecimal.valueOf(20), BUY,
+                    LocalDateTime.of(2024, 1, 1, 12, 2).toInstant(ZoneOffset.UTC));
+            appleTransaction.setId(3L);
+            Transaction microsoftTransaction = new Transaction(testUser, "MSFT", "Microsoft", 5L,
+                    BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 1).toInstant(ZoneOffset.UTC));
+            microsoftTransaction.setId(2L);
+            Transaction oracleTransaction = new Transaction(testUser, "ORCL", "Oracle", 2L,
+                    BigDecimal.valueOf(20), BUY, LocalDateTime.of(2024, 1, 1, 12, 0).toInstant(ZoneOffset.UTC));
+            oracleTransaction.setId(1L);
+
+            when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
+            when(mockTransactionRepo.findByUser_IdAndIdLessThanOrderByIdDesc(any(), any(), any()))
+                    .thenReturn(List.of(appleTransaction, microsoftTransaction, oracleTransaction));
+            TransactionPageDTO result = transactionService.fetchTransactions(1L, 2, 0L);
+
+            assertEquals(2, result.transactions().size());
+            assertEquals("AAPL", result.transactions().get(0).symbol());
+            assertEquals("MSFT", result.transactions().get(1).symbol());
+            assertEquals(true, result.hasNext());
+            assertEquals(2L, result.nextCursor());
         }
     }
 }

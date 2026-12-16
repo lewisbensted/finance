@@ -10,10 +10,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.*;
+
 
 import static finance.dtos.ErrorCode.INTERNAL_ERROR;
 import static finance.dtos.ErrorCode.NOT_FOUND;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class StockService {

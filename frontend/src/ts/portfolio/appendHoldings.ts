@@ -13,12 +13,12 @@ export const appendHoldings = (holdings: HoldingDTO[]) => {
 
 		row.classList.add("holding");
 		row.dataset.symbol = holding.symbol;
-		row.dataset.companyName = holding.companyName ?? "";
+		row.dataset.companyName = holding.companyName;
 		row.dataset.shares = String(holding.shares);
 
 		const nameCell = document.createElement("td");
 		nameCell.classList.add("name");
-		nameCell.textContent = holding.companyName ?? "";
+		nameCell.textContent = holding.companyName;
 
 		const symbolCell = document.createElement("td");
 		symbolCell.classList.add("symbol");

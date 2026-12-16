@@ -30,7 +30,7 @@ public class TradingService {
     private final StockService stockService;
 
     public TradingService(UserRepository userRepository, TransactionRepository transactionRepository,
-            StockService stockService) {
+                          StockService stockService) {
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.stockService = stockService;
@@ -38,10 +38,12 @@ public class TradingService {
 
     @Transactional
     public void buy(User user, StockDTO stock, Long quantity) {
-        if (stock == null)
+        if (stock == null) {
             throw new IllegalArgumentException("Stock cannot be null");
-        if (quantity == null || quantity <= 0)
+        }
+        if (quantity == null || quantity <= 0) {
             throw new IllegalArgumentException("Transaction must be a positive number of shares");
+        }
 
         String symbol = stock.symbol();
         String companyName = stock.companyName();
@@ -96,7 +98,7 @@ public class TradingService {
 
     @Transactional(rollbackFor = InsufficientFundsException.class)
     public TransactionExecutionResult executeTransactions(Long userId, TransactionType type,
-            List<TransactionRequestDTO> transactions) {
+                                                          List<TransactionRequestDTO> transactions) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -159,30 +161,30 @@ public class TradingService {
         return new TransactionExecutionResult(results, user.getBalance());
     }
 
-    public TransactionPageDTO fetchTransactions(Long userId, Integer limit, Long cursorId) {
-        if (limit == null || limit < 1 || limit > 100) {
+    public TransactionPageDTO fetchTransactions(Long userId, Integer size, Long cursorId) {
+        if (size == null || size < 1 || size > 100) {
             throw new IllegalArgumentException("Invalid page size");
         }
         userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        Pageable pageable = PageRequest.of(0, limit + 1);
+        Pageable pageable = PageRequest.of(0, size + 1);
 
         List<Transaction> results = cursorId == null
                 ? transactionRepository
-                        .findByUser_IdOrderByIdDesc(userId, pageable)
+                .findByUser_IdOrderByIdDesc(userId, pageable)
                 : transactionRepository
-                        .findByUser_IdAndIdLessThanOrderByIdDesc(
-                                userId, cursorId, pageable);
+                .findByUser_IdAndIdLessThanOrderByIdDesc(
+                        userId, cursorId, pageable);
 
-        boolean hasNext = results.size() > limit;
+        boolean hasNext = results.size() > size;
 
         List<TransactionDTO> transactions = results.stream()
-                .limit(limit)
+                .limit(size)
                 .map(Transaction::toDTO)
                 .toList();
 
         Long nextCursor = hasNext
-                ? results.get(limit - 1).getId()
+                ? results.get(size - 1).getId()
                 : null;
 
         return new TransactionPageDTO(transactions, nextCursor, hasNext);

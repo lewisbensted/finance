@@ -24,4 +24,8 @@ public class HoldingFixtures {
     public static Holding microsoftHolding(User user, Long quantity) {
         return new Holding(user, "MSFT", "Microsoft", quantity);
     }
+
+    public static Holding oracleHolding(User user, Long quantity) {
+        return new Holding(user, "ORCL", "Oracle", quantity);
+    }
 }

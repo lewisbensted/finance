@@ -49,7 +49,8 @@ public class StockTests {
                 "/api/prices?symbolsStr=AAPL,MSFT,ORCL",
                 HttpMethod.GET,
                 new HttpEntity<>(headers),
-                new ParameterizedTypeReference<ApiResponse<StockResponseDTO>>(){}
+                new ParameterizedTypeReference<ApiResponse<StockResponseDTO>>() {
+                }
         );
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());

@@ -119,11 +119,10 @@ public class TestUtils {
         );
     }
 
-    public ResponseEntity<PageResponse<TransactionDTO>> getTransactions(HttpHeaders headers, Pageable pageable) {
+    public ResponseEntity<TransactionPageDTO> getTransactions(HttpHeaders headers) {
         return restTemplate.exchange(
                 UriComponentsBuilder.fromPath("/api/transactions")
-                        .queryParam("page", pageable.getPageNumber())
-                        .queryParam("size", pageable.getPageSize())
+                        .queryParam("size", 10)
                         .build()
                         .toUri(),
                 HttpMethod.GET,
@@ -133,7 +132,7 @@ public class TestUtils {
         );
     }
 
-    public ResponseEntity<PageResponse<HoldingDTO>> getHoldings(HttpHeaders headers) {
+    public ResponseEntity<HoldingPageDTO> getHoldings(HttpHeaders headers) {
         return restTemplate.exchange(
                 "/api/holdings",
                 HttpMethod.GET,

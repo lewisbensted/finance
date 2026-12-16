@@ -34,7 +34,7 @@ public class UserTests {
     }
 
     @Test
-    void protectedEndpointRequiresAuthentication(){
+    void protectedEndpointRequiresAuthentication() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         ResponseEntity<String> passwordResponse = restTemplate.exchange(

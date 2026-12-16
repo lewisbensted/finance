@@ -30,11 +30,12 @@ public class HoldingController {
 
     @GetMapping(value = "/api/holdings")
     ResponseEntity<HoldingPageDTO> fetchHoldings(HttpSession session,
-            @RequestParam(required = false) String cursorId) {
+            @RequestParam(required = false) String cursorId,
+                                                 @RequestParam(defaultValue = "5") int size) {
         SessionUser sessionUser = authenticateUser(session);
         checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
-        HoldingPageDTO page = holdingService.fetchHoldings(sessionUser.id(), 5, cursorId);
+        HoldingPageDTO page = holdingService.fetchHoldings(sessionUser.id(), size, cursorId);
         return ResponseEntity.ok().body(page);
     }
 

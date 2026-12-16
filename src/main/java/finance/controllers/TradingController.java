@@ -103,12 +103,14 @@ public class TradingController {
 
         @GetMapping(value = "/api/transactions")
         ResponseEntity<TransactionPageDTO> fetchTransactions(HttpSession session,
-                        @RequestParam(required = false) Long cursorId) {
+                        @RequestParam(required = false) Long cursorId,
+                                                             @RequestParam(defaultValue = "5") int size
+        ) {
 
                 SessionUser sessionUser = authenticateUser(session);
                 checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
-                TransactionPageDTO page = transactionService.fetchTransactions(sessionUser.id(), 5, cursorId);
+                TransactionPageDTO page = transactionService.fetchTransactions(sessionUser.id(), size, cursorId);
                 return ResponseEntity.ok().body(page);
         }
 

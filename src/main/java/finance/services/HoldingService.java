@@ -22,7 +22,7 @@ public class HoldingService {
     private final UserRepository userRepository;
 
     public HoldingService(HoldingRepository holdingRepository,
-            UserRepository userRepository) {
+                          UserRepository userRepository) {
         this.holdingRepository = holdingRepository;
         this.userRepository = userRepository;
     }
@@ -35,30 +35,30 @@ public class HoldingService {
         return holding.toDTO();
     }
 
-    public HoldingPageDTO fetchHoldings(Long userId, Integer limit, String cursorId) {
-        if (limit == null || limit < 1 || limit > 100) {
+    public HoldingPageDTO fetchHoldings(Long userId, Integer size, String cursorId) {
+        if (size == null || size < 1 || size > 100) {
             throw new IllegalArgumentException("Invalid page size");
         }
         userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        Pageable pageable = PageRequest.of(0, limit + 1);
+        Pageable pageable = PageRequest.of(0, size + 1);
 
         List<Holding> results = cursorId == null
                 ? holdingRepository
-                        .findByUser_IdOrderByIdSymbolAsc(userId, pageable)
+                .findByUser_IdOrderByIdSymbolAsc(userId, pageable)
                 : holdingRepository
-                        .findByUser_IdAndIdSymbolGreaterThanOrderByIdSymbolAsc(
-                                userId, cursorId, pageable);
+                .findByUser_IdAndIdSymbolGreaterThanOrderByIdSymbolAsc(
+                        userId, cursorId, pageable);
 
-        boolean hasNext = results.size() > limit;
+        boolean hasNext = results.size() > size;
         List<HoldingDTO> holdings = results.stream()
-                .limit(limit)
+                .limit(size)
                 .map(Holding::toDTO)
                 .toList();
 
         String nextCursor = hasNext
-                ? results.get(limit - 1).getId().getSymbol()
+                ? results.get(size - 1).getId().getSymbol()
                 : null;
 
         return new HoldingPageDTO(holdings, nextCursor, hasNext);

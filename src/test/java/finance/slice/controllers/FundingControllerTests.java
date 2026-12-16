@@ -51,8 +51,7 @@ public class FundingControllerTests {
             "testuser@test.com",
             "test",
             "user",
-            "password_hash"
-    );
+            "password_hash");
 
     AmountDTO testAmount = new AmountDTO(BigDecimal.valueOf(10));
 
@@ -154,7 +153,8 @@ public class FundingControllerTests {
             mockMvc.perform(post("/api/withdraw")
                             .contentType(MediaType.APPLICATION_JSON)
                             .sessionAttr("USER_SESSION", testUser)
-                            .content(objectMapper.writeValueAsString(new AmountDTO(BigDecimal.valueOf(-1)))))
+                            .content(objectMapper
+                                    .writeValueAsString(new AmountDTO(BigDecimal.valueOf(-1)))))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
                     .andExpect(jsonPath("$.message").value("Validation error(s)"))
