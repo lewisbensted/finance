@@ -71,4 +71,8 @@ public class Holding {
                 this.shares
         );
     }
+
+    public HoldingId getId() {
+        return this.id;
+    }
 }

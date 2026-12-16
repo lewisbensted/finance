@@ -1,6 +1,7 @@
 package finance.unit.services;
 
 import finance.dtos.HoldingDTO;
+import finance.dtos.HoldingPageDTO;
 import finance.entities.Holding;
 import finance.entities.User;
 import finance.exceptions.NotFoundException;
@@ -19,8 +20,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-import static finance.fixtures.HoldingFixtures.appleHolding;
-import static finance.fixtures.HoldingFixtures.microsoftHolding;
+import static finance.fixtures.HoldingFixtures.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,20 +46,35 @@ public class HoldingServiceTests {
         @Test
         void testUserNotFound() {
             when(mockUserRepo.findById(any())).thenReturn(Optional.empty());
-            NotFoundException exception = assertThrows(NotFoundException.class, () -> holdingService.fetchHoldings(1L, PageRequest.of(0, 10)));
+            NotFoundException exception = assertThrows(NotFoundException.class, () -> holdingService.fetchHoldings(1L, 2, null));
             assertEquals("User not found", exception.getMessage());
             verifyNoInteractions(mockHoldingRepo);
         }
 
         @Test
-        void testSuccess() {
+        void testSuccess_NoCursorIdProvided() {
             when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
-            when(mockHoldingRepo.findByIdUserId(any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(appleHolding(testUser, 40L), microsoftHolding(testUser, 50L))));
-            List<HoldingDTO> result = holdingService.fetchHoldings(1L, PageRequest.of(0, 10)).getContent();
+            when(mockHoldingRepo.findByUser_IdOrderByIdSymbolAsc(any(), any())).thenReturn(List.of(appleHolding(testUser, 40L), microsoftHolding(testUser, 50L)));
+            HoldingPageDTO result = holdingService.fetchHoldings(1L, 2, null);
 
-            assertEquals(2, result.size());
-            assertEquals("AAPL", result.get(0).symbol());
-            assertEquals("MSFT", result.get(1).symbol());
+            assertEquals(2, result.holdings().size());
+            assertEquals("AAPL", result.holdings().get(0).symbol());
+            assertEquals("MSFT", result.holdings().get(1).symbol());
+            assertEquals(false, result.hasNext());
+            assertEquals(null, result.nextCursor());
+        }
+
+        @Test
+        void testSuccess_CursorIdProvided() {
+            when(mockUserRepo.findById(any())).thenReturn(Optional.of(testUser));
+            when(mockHoldingRepo.findByUser_IdAndIdSymbolGreaterThanOrderByIdSymbolAsc(any(), any(), any())).thenReturn(List.of(appleHolding(testUser, 40L), microsoftHolding(testUser, 50L), oracleHolding(testUser, 20L)));
+            HoldingPageDTO result = holdingService.fetchHoldings(1L, 2, "AAL");
+
+            assertEquals(2, result.holdings().size());
+            assertEquals("AAPL", result.holdings().get(0).symbol());
+            assertEquals("MSFT", result.holdings().get(1).symbol());
+            assertEquals(true, result.hasNext());
+            assertEquals("MSFT", result.nextCursor());
         }
     }
 

@@ -21,12 +21,10 @@ export const displayToast = (title: string, successes: string[], failures: strin
 		list.appendChild(li);
 	}
 
-	const toast = Toast.getOrCreateInstance(
-		document.getElementById("transactionToast")!,
-		{
-			autohide: false,
-		},
-	);
+	const toast = Toast.getOrCreateInstance(document.getElementById("transactionToast")!, {
+		delay: 5000,
+		autohide: true,
+	});
 
 	toast.show();
 };

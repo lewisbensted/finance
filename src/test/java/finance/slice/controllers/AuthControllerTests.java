@@ -3,7 +3,6 @@ package finance.slice.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import finance.configuration.RateLimiterConfig;
 import finance.controllers.AuthController;
-import finance.controllers.RateLimiter;
 import finance.dtos.LoginDTO;
 import finance.dtos.PasswordDTO;
 import finance.dtos.RegisterDTO;
@@ -35,7 +34,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("test")
@@ -58,7 +56,6 @@ public class AuthControllerTests {
         when(testUser.getUsername()).thenReturn("testuser");
     }
 
-
     SessionUser testSessionUser = new SessionUser(1L, "testuser");
 
     @Nested
@@ -71,8 +68,7 @@ public class AuthControllerTests {
                     "test",
                     "user",
                     "password123!",
-                    "password123!"
-            );
+                    "password123!");
             when(userService.register(any())).thenReturn(testUser);
 
             mockMvc.perform(post("/api/register")
@@ -89,15 +85,15 @@ public class AuthControllerTests {
                     "test",
                     "user",
                     "password123!",
-                    "password123!"
-            );
+                    "password123!");
             mockMvc.perform(post("/api/register")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request))
                             .sessionAttr("USER_SESSION", testSessionUser))
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.code").value("FORBIDDEN"))
-                    .andExpect(jsonPath("$.message").value("Cannot register a new user while logged in"));
+                    .andExpect(jsonPath("$.message")
+                            .value("Cannot register a new user while logged in"));
         }
 
         @Test
@@ -108,8 +104,7 @@ public class AuthControllerTests {
                     "test1",
                     "user",
                     "password123",
-                    null
-            );
+                    null);
             mockMvc.perform(post("/api/register")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -117,10 +112,13 @@ public class AuthControllerTests {
                     .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
                     .andExpect(jsonPath("$.message").value("Validation error(s)"))
                     .andExpect(jsonPath("$.fields.firstName").value("Invalid first name format"))
-                    .andExpect(jsonPath("$.fields.username").value("Username must be between 3 and 20 characters"))
+                    .andExpect(jsonPath("$.fields.username")
+                            .value("Username must be between 3 and 20 characters"))
                     .andExpect(jsonPath("$.fields.email").value("Invalid email address"))
-                    .andExpect(jsonPath("$.fields.password").value("Password must contain a number, letter and special character, without spaces"))
-                    .andExpect(jsonPath("$.fields.passwordRepeat").value("Password confirmation is required"));
+                    .andExpect(jsonPath("$.fields.password").value(
+                            "Password must contain a number, letter and special character, without spaces"))
+                    .andExpect(jsonPath("$.fields.passwordRepeat")
+                            .value("Password confirmation is required"));
         }
 
         @Test
@@ -140,8 +138,7 @@ public class AuthControllerTests {
                     "test",
                     "user",
                     "password123!",
-                    "password123!"
-            );
+                    "password123!");
             when(userService.register(any())).thenThrow(new RegistrationException("User taken"));
             mockMvc.perform(post("/api/register")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -175,8 +172,7 @@ public class AuthControllerTests {
         void test200Success() throws Exception {
             LoginDTO request = new LoginDTO(
                     "testuser",
-                    "password123!"
-            );
+                    "password123!");
             when(userService.login(any())).thenReturn(testUser);
 
             mockMvc.perform(post("/api/login")
@@ -190,8 +186,7 @@ public class AuthControllerTests {
         void test403AlreadyLoggedIn() throws Exception {
             LoginDTO request = new LoginDTO(
                     "testuser1",
-                    "password123!"
-            );
+                    "password123!");
             mockMvc.perform(post("/api/login")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request))
@@ -200,7 +195,6 @@ public class AuthControllerTests {
                     .andExpect(jsonPath("$.code").value("FORBIDDEN"))
                     .andExpect(jsonPath("$.message").value("Already logged in"));
         }
-
 
         @Test
         void test400NullBody() throws Exception {
@@ -215,9 +209,9 @@ public class AuthControllerTests {
         void test401IncorrectCredentials() throws Exception {
             LoginDTO request = new LoginDTO(
                     "testuser",
-                    "password123!"
-            );
-            when(userService.login(any())).thenThrow(new AuthenticationException(INVALID_CREDENTIALS, "Invalid username"));
+                    "password123!");
+            when(userService.login(any())).thenThrow(
+                    new AuthenticationException(INVALID_CREDENTIALS, "Invalid username"));
             mockMvc.perform(post("/api/login")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -230,8 +224,7 @@ public class AuthControllerTests {
         void test400Invalid() throws Exception {
             LoginDTO request = new LoginDTO(
                     "",
-                    null
-            );
+                    null);
             mockMvc.perform(post("/api/login")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(request)))
@@ -316,12 +309,14 @@ public class AuthControllerTests {
             mockMvc.perform(put("/api/password")
                             .contentType(MediaType.APPLICATION_JSON)
                             .sessionAttr("USER_SESSION", testSessionUser)
-                            .content(objectMapper.writeValueAsString(new PasswordDTO("", "newpassword123"))))
+                            .content(objectMapper
+                                    .writeValueAsString(new PasswordDTO("", "newpassword123"))))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
                     .andExpect(jsonPath("$.message").value("Validation error(s)"))
                     .andExpect(jsonPath("$.fields.password").value("Password is required"))
-                    .andExpect(jsonPath("$.fields.newPassword").value("New password must contain a number, letter and special character, without spaces"));
+                    .andExpect(jsonPath("$.fields.newPassword").value(
+                            "New password must contain a number, letter and special character, without spaces"));
         }
 
         @Test

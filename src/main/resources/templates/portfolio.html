@@ -6,11 +6,24 @@
 >
   <head>
     <title>Portfolio</title>
+
+    <script th:inline="javascript">
+      window.portfolioLoadState = {
+        page: {
+          holdings: /*[[${holdings}]]*/ [],
+          nextCursor: /*[[${nextCursor}]]*/ null,
+          hasNext: /*[[${hasNext}]]*/ false,
+        },
+        isLoading: false,
+        hasLoadError: false,
+      };
+    </script>
+
     <!-- Development -->
     <th:block th:if="${@environment.acceptsProfiles('dev')}">
       <script
         type="module"
-        th:src="${@environment.getProperty('vite.server') + '/src/ts/portfolio/portfolio.ts'}"
+        th:src="${@environment.getProperty('vite.server') + '/src/ts/portfolio/index.ts'}"
       ></script>
       <script
         type="module"
@@ -20,7 +33,7 @@
 
     <!-- Production -->
     <th:block th:if="${@environment.acceptsProfiles('prod')}">
-      <script type="module" src="/dist/assets/portfolio.js"></script>
+      <script type="module" src="/dist/assets/index.js"></script>
       <script type="module" src="/dist/assets/transactions.js"></script>
     </th:block>
   </head>
@@ -29,7 +42,7 @@
     <main layout:fragment="content">
       <h1>Portfolio</h1>
 
-      <th:block th:if="${holdings.hasContent()}">
+      <th:block th:if="${!holdings.isEmpty()}">
         <div class="table-container">
           <table>
             <thead>
@@ -47,7 +60,7 @@
             <tbody>
               <tr
                 class="holding"
-                th:each="holding : ${holdings.content}"
+                th:each="holding : ${holdings}"
                 th:data-symbol="${holding.symbol}"
                 th:data-company-name="${holding.companyName}"
                 th:data-shares="${holding.shares}"
@@ -79,7 +92,7 @@
                 <td>
                   <input
                     type="number"
-                    class="sell-input"
+                    class="sell-input input"
                     form="sell-form"
                     disabled
                     step="1"
@@ -89,11 +102,31 @@
                 <td>
                   <input
                     type="number"
-                    class="buy-input"
+                    class="buy-input input"
                     form="buy-form"
                     disabled
                     step="1"
                   />
+                </td>
+              </tr>
+              <tr id="scroll-sentinel">
+                <td colspan="6">
+                  <div class="d-flex justify-content-center">
+                    <div
+                      class="spinner-border spinner text-primary mt-1"
+                      id="load-holdings-spinner"
+                      role="status"
+                    >
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-primary load-button"
+                      id="load-holdings"
+                    >
+                      Retry
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -103,7 +136,7 @@
                 <td></td>
                 <td></td>
                 <td class="footer">Total</td>
-                <td class="total">
+                <td id="total">
                   <div
                     class="spinner-border spinner-border-sm text-primary"
                     role="status"
@@ -111,8 +144,8 @@
                     <span class="visually-hidden">Loading...</span>
                   </div>
                 </td>
-                <td class="sell-total"></td>
-                <td class="buy-total"></td>
+                <td id="sell-total"></td>
+                <td id="buy-total"></td>
               </tr>
 
               <tr>
@@ -121,9 +154,9 @@
                 <td></td>
                 <td class="footer">Balance</td>
 
-                <td class="balance">
+                <td id="balance-cell">
                   <div
-                    class="spinner-border spinner-border-sm text-primary balance-spinner"
+                    class="spinner-border spinner-border-sm text-primary spinner"
                     role="status"
                   >
                     <span class="visually-hidden">Loading...</span>
@@ -134,17 +167,21 @@
                   <form id="sell-form">
                     <button
                       type="submit"
-                      class="btn btn-primary sell-button"
+                      class="btn btn-primary"
+                      id="sell-button"
                       disabled
                     >
                       Sell
                     </button>
 
-                    <div
-                      class="spinner-border text-primary sell-spinner"
-                      role="status"
-                    >
-                      <span class="visually-hidden">Loading...</span>
+                    <div class="d-flex justify-content-center">
+                      <div
+                        id="sell-spinner"
+                        class="spinner-border text-primary spinner"
+                        role="status"
+                      >
+                        <span class="visually-hidden">Loading...</span>
+                      </div>
                     </div>
                   </form>
                 </td>
@@ -153,17 +190,21 @@
                   <form id="buy-form">
                     <button
                       type="submit"
-                      class="btn btn-primary buy-button"
+                      class="btn btn-primary"
+                      id="buy-button"
                       disabled
                     >
                       Buy
                     </button>
 
-                    <div
-                      class="spinner-border text-primary buy-spinner"
-                      role="status"
-                    >
-                      <span class="visually-hidden">Loading...</span>
+                    <div class="d-flex justify-content-center">
+                      <div
+                        id="buy-spinner"
+                        class="spinner-border text-primary spinner"
+                        role="status"
+                      >
+                        <span class="visually-hidden">Loading...</span>
+                      </div>
                     </div>
                   </form>
                 </td>
@@ -173,11 +214,11 @@
         </div>
 
         <div class="message-container">
-          <span class="portfolio-message"></span>
+          <span class="message"></span>
         </div>
       </th:block>
 
-      <span th:unless="${holdings.hasContent()}">
+      <span th:if="${holdings.isEmpty()}">
         No holdings to display!
       </span>
     </main>

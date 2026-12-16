@@ -27,3 +27,16 @@ export interface HoldingDTO {
 	companyName: string;
 	shares: number;
 }
+
+export interface HoldingPageResponse {
+	holdings: HoldingDTO[];
+	hasNext: boolean;
+	nextCursor: string | null;
+	
+}
+
+export interface PortfolioLoadState {
+	page: HoldingPageResponse;
+	isLoading: boolean;
+	hasLoadError: boolean;
+}

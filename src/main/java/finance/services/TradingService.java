@@ -7,9 +7,9 @@ import finance.entities.TransactionType;
 import finance.entities.User;
 import finance.exceptions.InsufficientFundsException;
 import finance.exceptions.InsufficientSharesException;
-import finance.repositories.TradingRepository;
+import finance.repositories.TransactionRepository;
 import finance.repositories.UserRepository;
-import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -26,11 +26,11 @@ import static finance.entities.TransactionType.SELL;
 @Service
 public class TradingService {
     private final UserRepository userRepository;
-    private final TradingRepository transactionRepository;
+    private final TransactionRepository transactionRepository;
     private final StockService stockService;
 
-    public TradingService(UserRepository userRepository, TradingRepository transactionRepository,
-            StockService stockService) {
+    public TradingService(UserRepository userRepository, TransactionRepository transactionRepository,
+                          StockService stockService) {
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.stockService = stockService;
@@ -38,10 +38,12 @@ public class TradingService {
 
     @Transactional
     public void buy(User user, StockDTO stock, Long quantity) {
-        if (stock == null)
+        if (stock == null) {
             throw new IllegalArgumentException("Stock cannot be null");
-        if (quantity == null || quantity <= 0)
+        }
+        if (quantity == null || quantity <= 0) {
             throw new IllegalArgumentException("Transaction must be a positive number of shares");
+        }
 
         String symbol = stock.symbol();
         String companyName = stock.companyName();
@@ -96,7 +98,7 @@ public class TradingService {
 
     @Transactional(rollbackFor = InsufficientFundsException.class)
     public TransactionExecutionResult executeTransactions(Long userId, TransactionType type,
-            List<TransactionRequestDTO> transactions) {
+                                                          List<TransactionRequestDTO> transactions) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -159,10 +161,32 @@ public class TradingService {
         return new TransactionExecutionResult(results, user.getBalance());
     }
 
-    public Page<TransactionDTO> fetchTransactions(Long userId, Pageable pageable) {
+    public TransactionPageDTO fetchTransactions(Long userId, Integer size, Long cursorId) {
+        if (size == null || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Invalid page size");
+        }
         userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        Page<Transaction> transactions = transactionRepository.findByUserId(userId, pageable);
-        return transactions.map(Transaction::toDTO);
+        Pageable pageable = PageRequest.of(0, size + 1);
+
+        List<Transaction> results = cursorId == null
+                ? transactionRepository
+                .findByUser_IdOrderByIdDesc(userId, pageable)
+                : transactionRepository
+                .findByUser_IdAndIdLessThanOrderByIdDesc(
+                        userId, cursorId, pageable);
+
+        boolean hasNext = results.size() > size;
+
+        List<TransactionDTO> transactions = results.stream()
+                .limit(size)
+                .map(Transaction::toDTO)
+                .toList();
+
+        Long nextCursor = hasNext
+                ? results.get(size - 1).getId()
+                : null;
+
+        return new TransactionPageDTO(transactions, nextCursor, hasNext);
     }
 }

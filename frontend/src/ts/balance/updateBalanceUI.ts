@@ -1,6 +1,6 @@
 import { getBalanceState } from "./balance.js";
 
-const balanceCell = document.querySelector<HTMLElement>(".balance")!;
+const balanceCell = document.querySelector<HTMLElement>("#balance-cell")!;
 const tradingFooter = document.querySelector<HTMLElement>(".table-footer");
 
 export const updateBalanceUI = () => {

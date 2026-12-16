@@ -28,6 +28,7 @@ export const pollPrices = async () => {
 		await handleFetchPrices();
 
 		const currentHoldings = [...currentHoldingsMap.values()];
+
 		const buySum = sumInputs(currentHoldings);
 
 		updateTableUI(currentHoldings, false, buySum);

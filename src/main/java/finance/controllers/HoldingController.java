@@ -1,18 +1,13 @@
 package finance.controllers;
 
 import finance.dtos.HoldingDTO;
-import finance.dtos.PageResponse;
+import finance.dtos.HoldingPageDTO;
 import finance.exceptions.AuthenticationException;
 import finance.services.HoldingService;
 import finance.session.SessionUser;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,25 +23,21 @@ public class HoldingController {
     HoldingService holdingService;
     private final RateLimiter rateLimiter;
 
-    HoldingController(HoldingService holdingService,  @Qualifier("tradeRateLimiter") RateLimiter rateLimiter) {
+    HoldingController(HoldingService holdingService, @Qualifier("tradeRateLimiter") RateLimiter rateLimiter) {
         this.holdingService = holdingService;
         this.rateLimiter = rateLimiter;
     }
 
-     @GetMapping(value = "/api/holdings")
-     ResponseEntity<PageResponse<HoldingDTO>> fetchHoldings(HttpSession session,
-             @PageableDefault(size = 5) Pageable pageable) {
-         SessionUser sessionUser = authenticateUser(session);
-         checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
+    @GetMapping(value = "/api/holdings")
+    ResponseEntity<HoldingPageDTO> fetchHoldings(HttpSession session,
+            @RequestParam(required = false) String cursorId,
+                                                 @RequestParam(defaultValue = "5") int size) {
+        SessionUser sessionUser = authenticateUser(session);
+        checkRequestAllowed(rateLimiter, String.valueOf(sessionUser.id()));
 
-         Pageable safePageable = PageRequest.of(
-                 pageable.getPageNumber(),
-                 pageable.getPageSize(),
-                 Sort.by(Sort.Direction.ASC, "id.symbol"));
-
-         Page<HoldingDTO> holdings = holdingService.fetchHoldings(sessionUser.id(), safePageable);
-         return ResponseEntity.ok().body(PageResponse.from(holdings));
-     }
+        HoldingPageDTO page = holdingService.fetchHoldings(sessionUser.id(), size, cursorId);
+        return ResponseEntity.ok().body(page);
+    }
 
     @GetMapping(value = "/api/holding")
     ResponseEntity<HoldingDTO> fetchHolding(HttpSession session, @RequestParam @NotBlank String symbol) {
@@ -66,9 +57,11 @@ public class HoldingController {
         } catch (AuthenticationException e) {
             return "redirect:/search";
         }
-        Page<HoldingDTO> holdings = holdingService.fetchHoldings(sessionUser.id(), PageRequest.of(0, 5));
+        HoldingPageDTO page = holdingService.fetchHoldings(sessionUser.id(), 10, null);
 
-        model.addAttribute("holdings", holdings);
+        model.addAttribute("holdings", page.holdings());
+        model.addAttribute("hasNext", page.hasNext());
+        model.addAttribute("nextCursor", page.nextCursor());
         return "portfolio";
     }
 }

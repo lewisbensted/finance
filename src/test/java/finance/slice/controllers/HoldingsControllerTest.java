@@ -2,7 +2,7 @@ package finance.slice.controllers;
 
 import finance.configuration.RateLimiterConfig;
 import finance.controllers.HoldingController;
-import finance.exceptions.InsufficientFundsException;
+import finance.dtos.HoldingPageDTO;
 import finance.exceptions.NotFoundException;
 import finance.services.HoldingService;
 import finance.session.SessionUser;
@@ -13,11 +13,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
 
@@ -48,14 +46,19 @@ public class HoldingsControllerTest {
     class FetchHoldingsController {
         @Test
         void test200Success() throws Exception {
-            when(holdingService.fetchHoldings(any(), any())).thenReturn(new PageImpl<>(List.of(appleHoldingDTO(40L), microsoftHoldingDTO(50L))));
+            when(holdingService.fetchHoldings(any(), any(), any())).thenReturn(
+                    new HoldingPageDTO(List.of(appleHoldingDTO(40L), microsoftHoldingDTO(50L)),
+                            "ORCL", true));
 
             mockMvc.perform(get("/api/holdings")
                             .contentType(MediaType.APPLICATION_JSON)
                             .sessionAttr("USER_SESSION", testSessionUser))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.content[*].symbol")
-                            .value(containsInAnyOrder("AAPL", "MSFT")));
+                    .andExpect(jsonPath("$.holdings[*].symbol")
+                            .value(containsInAnyOrder("AAPL", "MSFT")))
+                    .andExpect(jsonPath("$.hasNext").value(true))
+                    .andExpect(jsonPath("$.nextCursor").value("ORCL"));
+
         }
 
         @Test
@@ -95,22 +98,24 @@ public class HoldingsControllerTest {
         void test400NoSymbolProvided() throws Exception {
 
             mockMvc.perform(get("/api/holding")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .sessionAttr("USER_SESSION", testSessionUser))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .sessionAttr("USER_SESSION", testSessionUser))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
-                    .andExpect(jsonPath("$.message").value("Required request parameter 'symbol' for method parameter type String is not present"));
+                    .andExpect(jsonPath("$.message").value(
+                            "Required request parameter 'symbol' for method parameter type String is not present"));
         }
 
         @Test
         void test400BlankSymbolProvided() throws Exception {
             mockMvc.perform(get("/api/holding")
-                            .param("symbol","")
+                            .param("symbol", "")
                             .contentType(MediaType.APPLICATION_JSON)
                             .sessionAttr("USER_SESSION", testSessionUser))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
-                    .andExpect(jsonPath("$.message").value("fetchHolding.symbol: must not be blank"));
+                    .andExpect(jsonPath("$.message")
+                            .value("fetchHolding.symbol: must not be blank"));
         }
 
         @Test
@@ -130,15 +135,20 @@ public class HoldingsControllerTest {
     @Nested
     class PortfolioController {
         @Test
-        void test401Redirect() throws Exception{
+        void test401Redirect() throws Exception {
             mockMvc.perform(get("/portfolio"))
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/search"));
         }
 
         @Test
-        void test200Success() throws Exception{
-            when(holdingService.fetchHoldings(any(), any())).thenReturn(new PageImpl<>(List.of(appleHoldingDTO(40L), microsoftHoldingDTO(50L))));
+        void test200Success() throws Exception {
+            when(holdingService.fetchHoldings(any(), any(), any()))
+                    .thenReturn(
+                            new HoldingPageDTO(
+                                    List.of(appleHoldingDTO(40L),
+                                            microsoftHoldingDTO(50L)),
+                                    "ORCL", true));
 
             mockMvc.perform(get("/portfolio")
                             .contentType(MediaType.APPLICATION_JSON)

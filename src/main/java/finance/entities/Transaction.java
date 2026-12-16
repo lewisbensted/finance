@@ -1,6 +1,7 @@
 package finance.entities;
 
 import finance.dtos.TransactionDTO;
+import finance.utils.DateUtils;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -10,7 +11,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.Immutable;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 
 @Entity
 @Immutable
@@ -53,12 +55,13 @@ public class Transaction {
     @CreationTimestamp
     @NotNull
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     protected Transaction() {
     }
 
-    public Transaction(User user, String symbol, String companyName, Long shares, BigDecimal price, TransactionType transactionType, LocalDateTime createdAt) {
+    public Transaction(User user, String symbol, String companyName, Long shares, BigDecimal price,
+            TransactionType transactionType, Instant createdAt) {
         this.user = user;
         this.symbol = symbol;
         this.companyName = companyName;
@@ -68,8 +71,9 @@ public class Transaction {
         this.createdAt = createdAt;
     }
 
-    public Transaction(User user, String symbol, String companyName, Long shares, BigDecimal price, TransactionType transactionType) {
-        this(user, symbol, companyName, shares, price, transactionType, LocalDateTime.now());
+    public Transaction(User user, String symbol, String companyName, Long shares, BigDecimal price,
+            TransactionType transactionType) {
+        this(user, symbol, companyName, shares, price, transactionType, Instant.now());
     }
 
     public TransactionDTO toDTO() {
@@ -79,7 +83,13 @@ public class Transaction {
                 this.shares,
                 this.price,
                 this.transactionType,
-                this.createdAt
-        );
+                DateUtils.formatDate(this.createdAt, ZoneId.of("Europe/London")));
+    }
+
+    public Long getId() {
+        return this.id;
+    }
+    public void setId(Long id) {
+        this.id = id;
     }
 }

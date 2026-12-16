@@ -1,6 +1,6 @@
 import { setBalanceState } from "../balance/balance.js";
 
-const logoutButton = document.querySelector(".logout-button");
+const logoutButton = document.getElementById("logout-button");
 if (logoutButton) {
 	logoutButton.addEventListener("click", async (e) => {
 		e.preventDefault();

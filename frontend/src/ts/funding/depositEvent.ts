@@ -4,13 +4,12 @@ import { displayMessages } from "../modal.js";
 import { displayToast } from "../toast.js";
 import { setTransactionInProgress, transactionInProgress } from "../transactionInProgress.js";
 import { CustomError } from "../types/CustomError.js";
-import { applyDomUpdates, domUpdates } from "../utils/domUpdates.js";
 import { fundAccount } from "./fundAccount.js";
 import { depositBtn, fundInput, fundSpinner, withdrawBtn } from "./funding.js";
 
-export const fundMessage = document.querySelector<HTMLElement>(".fund-message")!;
+export const message = document.querySelector<HTMLElement>(".message")!;
 
-const depositForm = document.querySelector<HTMLElement>(".deposit-form")!;
+const depositForm = document.getElementById("deposit-form")!;
 depositForm.addEventListener("submit", async (e) => {
 	e.preventDefault();
 	if (transactionInProgress) return;
@@ -18,9 +17,9 @@ depositForm.addEventListener("submit", async (e) => {
 
 	const amount = Number(fundInput!.value);
 
-	fundMessage.textContent = "";
+	message.textContent = "";
 	if (!Number.isFinite(amount) || !fundInput!.checkValidity()) {
-		fundMessage.textContent = "Invalid input - must be a valid positive denomination";
+		message.textContent = "Invalid input - must be a valid positive denomination";
 		setTransactionInProgress(false);
 		return;
 	}
@@ -41,7 +40,6 @@ depositForm.addEventListener("submit", async (e) => {
 				: ["An unexpected error occured - please try again"],
 		);
 	} finally {
-		applyDomUpdates(domUpdates);
 
 		fundSpinner.style.setProperty("display", "none", "important");
 		depositBtn.style.display = "";

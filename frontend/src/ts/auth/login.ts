@@ -1,11 +1,11 @@
 import { displayMessages } from "../modal.js";
-import { ErrorDTO, ValidationErrorDTO } from "../types/ApiResponse.js";
+import type { ErrorDTO, ValidationErrorDTO } from "../types/ApiResponse.js";
 import { CustomError } from "../types/CustomError.js";
-import { LoginForm } from "../types/HTMLForms.js";
+import type { LoginForm } from "../types/HTMLForms.js";
 
-const loginButton = document.querySelector<HTMLButtonElement>(".login-button")!;
-const loginSpinner = document.querySelector<HTMLElement>(".login-spinner")!;
-const loginForm = document.querySelector<LoginForm>(".login-form")!;
+const loginButton = document.querySelector<HTMLButtonElement>("#login-button")!;
+const loginSpinner = document.querySelector<HTMLElement>("#login-spinner")!;
+const loginForm = document.querySelector<LoginForm>("#login-form")!;
 
 loginForm.addEventListener("submit", async (event) => {
 	event.preventDefault();

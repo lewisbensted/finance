@@ -1,11 +1,17 @@
 package finance.services;
 
 import finance.dtos.HoldingDTO;
+import finance.dtos.HoldingPageDTO;
 import finance.entities.Holding;
+import finance.entities.HoldingId;
 import finance.exceptions.NotFoundException;
 import finance.repositories.HoldingRepository;
 import finance.repositories.UserRepository;
+
+import java.util.List;
+
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -21,18 +27,40 @@ public class HoldingService {
         this.userRepository = userRepository;
     }
 
-    public Page<HoldingDTO> fetchHoldings(Long userId, Pageable pageable) {
-        userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
-        Page<Holding> holdings = holdingRepository.findByIdUserId(userId, pageable);
-        return holdings.map(Holding::toDTO);
-    }
-
     public HoldingDTO fetchHolding(Long userId, String symbol) {
         userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         Holding holding = holdingRepository.findByIdUserIdAndIdSymbol(userId, symbol)
                 .orElseThrow(() -> new NotFoundException("Holding not found"));
         return holding.toDTO();
+    }
+
+    public HoldingPageDTO fetchHoldings(Long userId, Integer size, String cursorId) {
+        if (size == null || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Invalid page size");
+        }
+        userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        Pageable pageable = PageRequest.of(0, size + 1);
+
+        List<Holding> results = cursorId == null
+                ? holdingRepository
+                .findByUser_IdOrderByIdSymbolAsc(userId, pageable)
+                : holdingRepository
+                .findByUser_IdAndIdSymbolGreaterThanOrderByIdSymbolAsc(
+                        userId, cursorId, pageable);
+
+        boolean hasNext = results.size() > size;
+        List<HoldingDTO> holdings = results.stream()
+                .limit(size)
+                .map(Holding::toDTO)
+                .toList();
+
+        String nextCursor = hasNext
+                ? results.get(size - 1).getId().getSymbol()
+                : null;
+
+        return new HoldingPageDTO(holdings, nextCursor, hasNext);
     }
 }

@@ -1,11 +1,11 @@
-@import 'bootstrap/dist/css/bootstrap.min.css';
+@import "bootstrap/dist/css/bootstrap.min.css";
 
 nav .navbar-brand {
 	font-size: xx-large;
 }
 
 nav .navbar-brand .blue {
-	color: #537fbe;
+	color: rgb(13, 110, 253);
 }
 
 nav .navbar-brand .red {
@@ -39,36 +39,27 @@ table {
 	font-weight: bold;
 }
 
-.sell-spinner,
-.buy-spinner,
-.quote-spinner,
-.login-spinner,
-.fund-spinner,
-.register-spinner {
+.spinner {
 	display: none !important;
 }
 
-.buy-input,
-.sell-input {
+.input {
 	width: 6ch;
 }
 
-.buy-form,
-.sell-form,
-.fund-form {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 50px;
-}
-
 .table-container {
-	max-height: 58vh;
-	overflow-y: auto;
+	max-height: 60vh;
 }
 
 .table-container table {
 	width: 100%;
+}
+
+.table-container tbody {
+	display: block;
+	max-height: 300px;
+	overflow-y: auto;
+	scrollbar-gutter: stable;
 }
 
 .table-container thead {
@@ -85,29 +76,81 @@ table {
 	z-index: 10;
 }
 
-.message-container{
+.table-container thead,
+.table-container tfoot,
+.table-container tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.message-container {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	gap: 1rem;
-	margin: 1rem 0
+	margin: 1rem 0;
 }
 
-.message-container .btn{
-	font-size: 0.8rem
+.message-container .btn {
+	font-size: 0.8rem;
 }
 
-.message{
+.message {
 	font-size: 1.3rem;
 }
 
 .fund-input::-webkit-inner-spin-button,
 .fund-input::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+	-webkit-appearance: none;
+	margin: 0;
 }
 
 .fund-input {
 	appearance: textfield;
-    -moz-appearance: textfield;
+	-moz-appearance: textfield;
+}
+
+.table-container tbody::-webkit-scrollbar {
+	width: 8px;
+}
+
+.table-container tbody::-webkit-scrollbar-track {
+	background: #f1f1f1;
+	border-radius: 8px;
+}
+
+.table-container tbody::-webkit-scrollbar-thumb {
+	background: rgb(13, 110, 253);
+	border-radius: 8px;
+}
+
+.table-container tbody::-webkit-scrollbar-thumb:hover {
+	background: #0b3979;
+}
+
+#scroll-sentinel td {
+    height: 0;
+    padding: 0;
+    border: 0;
+	background-color: #ffffff;
+}
+
+#scroll-sentinel.loading td {
+    height: auto;
+    padding: 0.5rem;
+	background-color: #ffffff;
+}
+
+#scroll-sentinel.error td {
+    height: auto;
+    padding: 0.5rem;
+    background-color: #ffffff;
+}
+
+.load-button {
+	display: none;
+}
+#scroll-sentinel.error .load-button {
+    display: inline-block;
 }

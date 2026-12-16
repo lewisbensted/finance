@@ -23,7 +23,7 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:reload": "gradlew.bat classes processResources --continuous",
     "test": "gradlew.bat test",
-    "build": "npm --prefix frontend run build && gradlew.bat build",
+    "build": "npm --prefix frontend run build && gradlew.bat clean build",
     "prod:build": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml build",
     "prod:db:shell": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml exec mysql sh -c \"exec mysql -u \"$MYSQL_USER\" -p\"",
     "prod:start": "docker compose -p finance-prod --env-file .env.prod -f compose.prod.yaml up -d",

@@ -2,6 +2,7 @@ import { Holding, HoldingItem } from "../types/Holding.js";
 import { Stock } from "../types/Stock.js";
 
 export const currentHoldingsMap = new Map<string, HoldingItem>();
+export const pendingPriceSymbols = new Set<string>();
 
 export const resetHoldings = () => {
 	currentHoldingsMap.clear();
